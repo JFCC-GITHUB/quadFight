@@ -38,8 +38,8 @@ func _build() -> void:
 
 func _build_difficulty(sx: float, sw: float) -> void:
 	var y := 124.0 if land else 156.0
-	var step := 70.0 if land else 68.0
-	for i in 3:
+	var step := 56.0 if land else 64.0
+	for i in Main.TOUR_RANGES.size():
 		var idx := i
 		var r: Array = Main.TOUR_RANGES[i]
 		UI.button(self, "%s    CPU Lv %d - %d" % [Main.TOUR_NAMES[i], r[0], r[1]], Rect2(sx, y + i * step, sw, step - 8.0),
