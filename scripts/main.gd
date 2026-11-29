@@ -27,8 +27,8 @@ const TOUR_FIGHTS := 5     # random opponents before the dark boss
 const BONUS_AFTER := 3     # the car-smashing bonus stage comes after this many tournament fights
 
 ## Tournament difficulty: the CPU level range, spread evenly over the 5 fights.
-const TOUR_NAMES := ["EASY", "NORMAL", "HARD"]
-const TOUR_RANGES := [[1, 10], [6, 15], [11, 20]]
+const TOUR_NAMES := ["SUPER EASY", "EASY", "NORMAL", "HARD"]
+const TOUR_RANGES := [[1, 5], [1, 10], [6, 15], [11, 20]]
 
 
 static func tour_levels(diff: int, fights: int = 5) -> Array:
