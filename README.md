@@ -56,7 +56,7 @@ Keys are rebindable in OPTIONS → KEYS.
 - **VS CPU** – play against the computer (Lv 1–20; it has input lag, thinks, and makes mistakes like a person). The first to top out loses.
   12 fighters, each with a special attack. Play a **LADDER** (one opponent, level goes up per win) or a **TOURNAMENT**
   (5 random fighters, then a "dark" copy of your own fighter as the boss; continues; bonus car-smashing stage).
-  - CPU level = reaction speed, movement speed, mistake rate (Lv 1: ~28 % of pieces misplaced, slow; Lv 10: almost no mistakes, strong human speed; Lv 20: top human).
+  - CPU level = reaction speed, movement speed, mistake rate (Lv 1: super easy, ~65 % of pieces misplaced, very slow; Lv 10: almost no mistakes, strong human speed; Lv 20: top human).
   - Clearing lines attacks the opponent: 1 line ≈ 1–2 garbage cells, 2 ≈ 3–4, 3 ≈ 5–7, 4 ≈ 8–10 (each extra combo +1, max 10); grey cells land at random columns.
   - Your clears first cancel your own incoming garbage; the rest is sent to the opponent. Incoming garbage is shown in INCOMING and by a red bar beside the board.
   - Your win/loss record is kept per level.
