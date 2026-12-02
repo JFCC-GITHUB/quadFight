@@ -4,6 +4,16 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)；版本號遵循[語意化版本](https://semver.org/lang/zh-TW/)。
 
+## [1.1.0] – 2026-12-02
+### 新增
+- **離線遊玩／安裝成 App（網頁版）：** 第一次開啟時由 service worker 把遊戲快取下來，之後沒有網路也能啟動
+  （iOS 可加入主畫面，桌面瀏覽器可選「安裝」）。附網頁 App 設定檔與主畫面圖示（`assets/pwa_*.png`，由 `tools/gen_assets.py` 生成）。
+- 錦標賽新增 **SUPER EASY**（超簡單）難度（CPU Lv 1–5）；錦標賽現在有四種難度。
+
+### 變更
+- CPU Lv 1 變得更簡單。
+- 錦標賽難度的儲存欄位改名（`tour_range`）：舊的選擇會重設為 NORMAL 一次。
+
 ## [1.0.1] – 2026-11-28
 ### 變更
 - **授權由 MIT 改為 PolyForm Noncommercial License 1.0.0**：非商業用途免費，商業使用需取得作者書面許可。

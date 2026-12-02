@@ -347,7 +347,7 @@ def make_icons():
 
 def make_app_icon():
     """App icon (window / .exe / .app): the icon.svg block layout, bevelled blocks on a dark tile.
-    Writes assets/icon_1024.png, assets/icon.ico (16-256) and assets/icon.icns."""
+    Writes assets/icon_1024.png, assets/icon.ico (16-256), assets/icon.icns and assets/pwa_144|180|512.png."""
     S = 1024
     base = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     tile = Image.new("RGBA", (S, S), (13, 16, 32, 255))
@@ -363,6 +363,9 @@ def make_app_icon():
     base.save(os.path.join(ASSETS, "icon.ico"),
               sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     base.save(os.path.join(ASSETS, "icon.icns"))
+    # home-screen / PWA icons (the web export's manifest and apple-touch-icon)
+    for n in (144, 180, 512):
+        base.resize((n, n), Image.LANCZOS).save(os.path.join(ASSETS, f"pwa_{n}.png"))
 
 
 def make_fullscreen_icons():

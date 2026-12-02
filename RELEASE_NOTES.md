@@ -1,13 +1,17 @@
-# QuadFight v1.0.1 – Release Notes 🇹🇼
+# QuadFight v1.1.0 – Release Notes 🇹🇼
 
 **English** · [繁體中文](RELEASE_NOTES.zh-TW.md)
 
-_Released 2026-11-28 · first full multi-platform release_
+_Released 2026-12-02 · adds offline play and a SUPER EASY tournament_
 
-> **Licence change:** from v1.0.1 QuadFight is under the **PolyForm Noncommercial License 1.0.0** (free for any non-commercial use; commercial use needs the author's permission). v1.0.0 was published under MIT and remains available under MIT. No game changes.
+## What's new in v1.1.0
+- **Works offline (web build).** Open the live link once with a connection and the game is cached: afterwards it starts with no network. On iPhone / iPad use
+  Safari → Share → **Add to Home Screen**; on desktop use the browser's **Install** button. Updates arrive on the launch after a new version is published.
+- **SUPER EASY tournament** (CPU Lv 1–5), and CPU Lv 1 is easier. The saved tournament difficulty resets to NORMAL once.
+- Licence: PolyForm Noncommercial 1.0.0 (since v1.0.1; v1.0.0 was MIT and stays available under MIT).
 
 QuadFight is a free, non-commercial falling-block puzzle game with a CPU that plays like a person, 12 fighters with
-special attacks, and local 2-player versus. v1.0.1 is the first release you can download for **Windows, macOS, Linux and the Web**.
+special attacks, and local 2-player versus. Downloads cover **Windows, macOS, Linux and the Web**.
 
 ## Highlights
 - **Now on four platforms:** Windows 10/11 (x64), macOS 11+ (universal: Apple Silicon + Intel), Linux (x86-64) and the Web (also on iOS Safari). New app icon.
@@ -24,27 +28,29 @@ special attacks, and local 2-player versus. v1.0.1 is the first release you can 
 ## Downloads
 | Platform | File |
 |---|---|
-| Windows 10/11 x64 | `QuadFight-v1.0.1-windows-x64.zip` |
-| macOS 11+ (universal) | `QuadFight-v1.0.1-macos-universal.zip` |
-| Linux x86-64 | `QuadFight-v1.0.1-linux-x86_64.tar.gz` |
-| Web | `QuadFight-v1.0.1-web.zip` · live: <https://jfcc-github.github.io/quadFight/> |
+| Windows 10/11 x64 | `QuadFight-v1.1.0-windows-x64.zip` |
+| macOS 11+ (universal) | `QuadFight-v1.1.0-macos-universal.zip` |
+| Linux x86-64 | `QuadFight-v1.1.0-linux-x86_64.tar.gz` |
+| Web | `QuadFight-v1.1.0-web.zip` · live: <https://jfcc-github.github.io/quadFight/> |
 | Checksums | `SHA256SUMS.txt` |
 
 ## Installing the unsigned builds
 - **Windows:** SmartScreen → **More info** → **Run anyway**.
 - **macOS:** right-click the app → **Open**; if it says "damaged", run `xattr -dr com.apple.quarantine /Applications/QuadFight.app`.
-- **Linux:** `tar xzf QuadFight-v1.0.1-linux-x86_64.tar.gz && ./QuadFight.x86_64` (`chmod +x` if needed).
+- **Linux:** `tar xzf QuadFight-v1.1.0-linux-x86_64.tar.gz && ./QuadFight.x86_64` (`chmod +x` if needed).
 - Verify downloads with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c`).
 
 ## Known limitations
 - Windows and macOS builds are **not code-signed or notarized** (no paid certificates), so the operating system shows a warning on first launch.
 - The author builds and tests mainly on Linux and in the browser (iOS Safari is the main web target). The Windows and macOS builds are produced by CI and have had less hands-on testing; please report problems.
 - 2 PLAYERS is offered only on computers and tablets (not on phones).
+- Offline play needs one visit with a connection first (the game is about 20 MB). If you only use it in a Safari tab (not added to the Home Screen),
+  iOS may erase site data (offline cache and saved settings) after about a week without use. A new version is cached on the launch after it is published.
 - Linux needs a GPU/driver with OpenGL 3.3. No ARM builds for Windows/Linux yet.
 
 ## Legal
 PolyForm Noncommercial License 1.0.0 (see `LICENSE`); Godot Engine and fonts under their own licences (see `THIRD_PARTY_NOTICES.md` and `licenses/`).
-No data is collected (see `PRIVACY.md`). "Tetris" is a trademark of its owner; QuadFight is an independent, free, non-commercial project with no affiliation.
+No data is collected (see `PRIVACY.md`); the web build keeps a local offline copy of the game. "Tetris" is a trademark of its owner; QuadFight is an independent, free, non-commercial project with no affiliation.
 
 Report bugs: <https://github.com/JFCC-GITHUB/quadFight/issues>
 

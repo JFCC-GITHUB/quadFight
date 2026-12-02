@@ -22,6 +22,9 @@ Get the latest build from the [Releases page](https://github.com/JFCC-GITHUB/qua
 | Linux (x86-64) | `QuadFight-<version>-linux-x86_64.tar.gz` | `tar xzf …`, then `./QuadFight.x86_64` |
 | Web (any modern browser, iOS Safari too) | `QuadFight-<version>-web.zip` or the link above | Host the folder over HTTP, or just use the live link |
 
+**Offline / install:** open the web version once with a connection and it is cached, so it also starts offline. On iPhone / iPad: Safari → Share →
+**Add to Home Screen**; on desktop: the browser's **Install** button.
+
 Each archive contains the game plus `LICENSE`, `THIRD_PARTY_NOTICES.md`, `PRIVACY.md` and the Godot licence texts.
 
 ### The builds are not code-signed
