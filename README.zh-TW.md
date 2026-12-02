@@ -21,6 +21,8 @@
 | Linux（x86-64） | `QuadFight-<版本>-linux-x86_64.tar.gz` | `tar xzf …` 後執行 `./QuadFight.x86_64` |
 | 網頁版（現代瀏覽器，含 iOS Safari） | `QuadFight-<版本>-web.zip` 或上方連結 | 以 HTTP 伺服器架設該資料夾，或直接使用線上連結 |
 
+**離線／安裝：** 網頁版有網路時打開一次就會被快取，之後離線也能啟動。iPhone／iPad：Safari → 分享 →「**加入主畫面**」；桌面瀏覽器：按「**安裝**」。
+
 每個壓縮檔都附有遊戲本體、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`PRIVACY.md` 與 Godot 授權文件。
 
 ### 安裝檔未經程式碼簽章

@@ -122,6 +122,9 @@ plays one instead of the chosen style (used by TOURNAMENT fights, `game.gd`).
   `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`), and look at it.
 
 ## Release (desktop + web builds, bilingual docs)
+- Web PWA / offline: the Web preset has `progressive_web_app/enabled=true` (icons `assets/pwa_*.png` from `make_app_icon()`). Godot's template only
+  registers its service worker when threads are missing, so `html/head_include` in `export_presets.cfg` registers `index.service.worker.js` itself and
+  tops up the SW cache (`index.wasm`, `index.pck`, the page URL) after the first load. Test: serve `build/web`, load once, `context.setOffline(true)`, reload.
 - Export presets in `export_presets.cfg`: `Web`, `Windows Desktop`, `Linux`, `macOS` (unsigned; ETC2/ASTC import must stay on in
   `project.godot` for the universal mac export; bundle id may not contain `_`). App icon = `make_app_icon()` in `tools/gen_assets.py`
   (`assets/icon.ico|icns|_1024.png`).
