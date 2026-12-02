@@ -128,7 +128,10 @@ plays one instead of the chosen style (used by TOURNAMENT fights, `game.gd`).
 - Export presets in `export_presets.cfg`: `Web`, `Windows Desktop`, `Linux`, `macOS` (unsigned; ETC2/ASTC import must stay on in
   `project.godot` for the universal mac export; bundle id may not contain `_`). App icon = `make_app_icon()` in `tools/gen_assets.py`
   (`assets/icon.ico|icns|_1024.png`).
-- Pushing a tag `v*` runs `.github/workflows/release.yml`: exports all four, packs `QuadFight-<tag>-{windows-x64,macos-universal,web}.zip` +
+- Release is automatic: merging to `main` a change to `RELEASE_NOTES.md` (or to `release.yml`) makes the `plan` job read the version from the first
+  line of `RELEASE_NOTES.md`; if that tag does not exist yet the workflow builds everything and creates the tag + release on the merged commit
+  (the session's git proxy refuses tag pushes, so do not try to push tags from here). Pushing a tag `v*` by hand also works. The workflow
+  `.github/workflows/release.yml`: exports all four, packs `QuadFight-<tag>-{windows-x64,macos-universal,web}.zip` +
   `linux-x86_64.tar.gz` (each with the legal docs + `licenses/`), writes `SHA256SUMS.txt` and publishes a GitHub Release whose body is
   `RELEASE_NOTES.md` + `RELEASE_NOTES.zh-TW.md`. "Run workflow" without a tag is a dry run (artifacts only).
 - To release: update `CHANGELOG*`, `RELEASE_NOTES*` (version, date, downloads) and `PRIVACY*` date, merge, then tag.
