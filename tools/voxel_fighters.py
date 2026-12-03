@@ -124,6 +124,41 @@ def ironpaw_full():
     return m
 
 
+def ironpaw_blocky():
+    """IRONPAW built only from boxes: every face is flat, so each face gets one clean tone."""
+    m = Model(48, 44, 56)
+    m.flat = {TOOTH, PUPIL, NOSE, EYEW}
+    b = m.box
+    b((13, 10, 9), (35, 12, 33), RED)                                  # cape
+    b((14, 18, 0), (20, 26, 3), LEATHER); b((28, 18, 0), (34, 26, 3), LEATHER)   # boots
+    b((15, 18, 4), (20, 24, 13), FUR); b((28, 18, 4), (33, 24, 13), FUR)        # legs
+    b((14, 15, 14), (34, 26, 17), LEATHER)                             # belt
+    b((23, 26, 14), (25, 27, 17), GOLD)                                # buckle
+    b((13, 15, 18), (35, 26, 31), FUR)                                 # torso
+    b((17, 26, 19), (31, 28, 30), IRON)                                # breastplate
+    b((23, 28, 20), (25, 29, 29), IRON)                                # ridge
+    b((9, 15, 28), (17, 25, 32), IRON); b((31, 15, 28), (39, 25, 32), IRON)     # pauldrons
+    b((9, 17, 16), (14, 23, 27), FUR)                                  # far arm down
+    b((8, 17, 12), (14, 24, 16), FUR)                                  # far fist
+    b((34, 17, 23), (39, 31, 27), FUR)                                 # near arm forward
+    b((34, 29, 22), (40, 33, 28), IRON)                                # gauntlet
+    b((34, 34, 22), (40, 38, 28), FUR)                                 # fist
+    for x in (34, 37, 40):                                             # claws: three thin blades
+        b((x, 39, 25), (x + 1, 44, 26), CLAW); b((x, 42, 27), (x + 1, 44, 28), CLAW)
+    b((14, 15, 33), (34, 30, 50), FUR)                                 # big square head
+    b((14, 17, 50), (19, 21, 54), FUR); b((29, 17, 50), (34, 21, 54), FUR)     # ears
+    b((15, 21, 51), (18, 21, 53), PINK); b((30, 21, 51), (33, 21, 53), PINK)
+    b((19, 31, 34), (29, 35, 40), CREAM)                               # short square muzzle
+    b((22, 36, 38), (26, 37, 40), NOSE)                                # nose on its tip
+    b((21, 35, 34), (27, 36, 36), MOUTH)                               # open mouth under the nose
+    b((21, 35, 35), (21, 36, 36), TOOTH); b((27, 35, 35), (27, 36, 36), TOOTH)  # fangs
+    b((16, 31, 42), (19, 31, 45), EYEW); b((29, 31, 42), (32, 31, 45), EYEW)    # big square eyes
+    b((18, 31, 42), (19, 31, 44), PUPIL); b((29, 31, 42), (30, 31, 44), PUPIL)
+    b((15, 31, 46), (20, 31, 47), BROW); b((28, 31, 46), (33, 31, 47), BROW)    # brows
+    b((22, 31, 45), (22, 31, 49), SCAR); b((24, 31, 44), (24, 31, 48), SCAR)    # scar between the eyes
+    return m
+
+
 if __name__ == "__main__":
     from PIL import Image
     out = os.environ.get("SHEET_DIR", "/tmp")
