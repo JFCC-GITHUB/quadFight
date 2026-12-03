@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from voxel import Model, render
 
-FUR, CREAM, IRON, RED, PINK, MOUTH, TOOTH, EYEW, IRIS, PUPIL, BROW, SCAR, NOSE, CLAW, GOLD, TONGUE, LEATHER = range(1, 18)
+FUR, CREAM, IRON, RED, PINK, MOUTH, TOOTH, EYEW, IRIS, PUPIL, BROW, SCAR, NOSE, CLAW, GOLD, TONGUE, LEATHER, ARMOR, ORANGE, GRAPHITE, VISOR = range(1, 22)
 RAMPS = {
     FUR: ["#ffd496", "#ea9f50", "#c0702e", "#7e4220"],
     CREAM: ["#fff7df", "#f6dca8", "#d6ab72", "#96694a"],
@@ -25,6 +25,10 @@ RAMPS = {
     TONGUE: ["#ff9ab0", "#e8607a", "#b83a58", "#7a1c3a"],
     LEATHER: ["#c89060", "#8a5634", "#5c3622", "#341c14"],
 }
+RAMPS[ARMOR] = ["#ffffff", "#e8eef6", "#b6c1d4", "#6c7692"]
+RAMPS[ORANGE] = ["#ffd696", "#ff9a2e", "#d2621a", "#7a3410"]
+RAMPS[GRAPHITE] = ["#8c92aa", "#5c627a", "#3a3e52", "#22242f"]
+RAMPS[VISOR] = ["#e8ffff", "#9ff8ff", "#40f0ff", "#1a9ab8"]
 # small full-body sprites: fewer, more contrasting tones read better at ~48 px
 RAMPS_SMALL = dict(RAMPS)
 RAMPS_SMALL.update({
@@ -156,6 +160,43 @@ def ironpaw_blocky():
     b((18, 31, 42), (19, 31, 44), PUPIL); b((29, 31, 42), (30, 31, 44), PUPIL)
     b((15, 31, 46), (20, 31, 47), BROW); b((28, 31, 46), (33, 31, 47), BROW)    # brows
     b((22, 31, 45), (22, 31, 49), SCAR); b((24, 31, 44), (24, 31, 48), SCAR)    # scar between the eyes
+    return m
+
+
+def mecha_bear():
+    """An original mecha bear for IRONPAW: a bear-shaped armour suit built from boxes (white plates, orange trim,
+    graphite joints, a glowing visor). Not modelled on any existing robot design."""
+    m = Model(48, 44, 58)
+    m.flat = {VISOR, PUPIL}
+    b = m.box
+    b((16, 9, 17), (32, 13, 32), GRAPHITE)                             # backpack
+    b((18, 7, 15), (21, 9, 20), ORANGE); b((27, 7, 15), (30, 9, 20), ORANGE)   # thrusters
+    b((13, 17, 0), (20, 27, 4), ORANGE); b((28, 17, 0), (35, 27, 4), ORANGE)   # heavy feet
+    b((14, 18, 5), (20, 24, 12), ARMOR); b((28, 18, 5), (34, 24, 12), ARMOR)   # legs
+    b((15, 24, 8), (19, 25, 11), ORANGE); b((29, 24, 8), (33, 25, 11), ORANGE) # knee guards
+    b((14, 16, 13), (34, 25, 16), GRAPHITE)                            # waist joint
+    b((13, 15, 17), (35, 26, 31), ARMOR)                               # torso
+    b((17, 26, 21), (31, 27, 30), ORANGE)                              # chest plate
+    for z in (23, 25, 27):                                             # chest vents
+        b((19, 27, z), (29, 27, z), GRAPHITE)
+    b((7, 14, 27), (17, 26, 34), ARMOR); b((31, 14, 27), (41, 26, 34), ARMOR)  # big shoulder blocks
+    b((7, 14, 35), (17, 26, 35), ORANGE); b((31, 14, 35), (41, 26, 35), ORANGE)
+    b((9, 17, 19), (14, 23, 26), GRAPHITE)                             # far arm
+    b((8, 16, 12), (15, 24, 18), ARMOR)                                # far fist
+    b((34, 18, 23), (38, 30, 27), GRAPHITE)                            # near arm, reaching forward
+    b((33, 30, 21), (40, 35, 28), ORANGE)                              # claw gauntlet
+    for x in (33, 36, 39):                                             # three claw blades
+        b((x, 36, 24), (x + 1, 42, 25), ARMOR); b((x, 40, 26), (x + 1, 42, 27), ARMOR)
+    b((14, 14, 36), (34, 30, 51), ARMOR)                               # helmet head
+    b((14, 17, 51), (19, 22, 56), ARMOR); b((29, 17, 51), (34, 22, 56), ARMOR) # ears
+    b((15, 22, 52), (18, 22, 55), ORANGE); b((30, 22, 52), (33, 22, 55), ORANGE)
+    b((16, 31, 43), (32, 31, 46), GRAPHITE)                            # visor housing
+    b((17, 32, 44), (31, 32, 45), VISOR)                               # glowing visor
+    b((19, 31, 36), (29, 36, 41), ARMOR)                               # snout armour
+    b((22, 37, 39), (26, 37, 41), GRAPHITE)                            # nose plate
+    for z in (37, 39):                                                 # mouth grille
+        b((20, 37, z), (28, 37, z), GRAPHITE)
+    b((14, 15, 47), (34, 30, 48), ORANGE)                              # orange head band
     return m
 
 
