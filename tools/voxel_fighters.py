@@ -28,7 +28,7 @@ RAMPS = {
 
 def ironpaw():
     m = Model(64, 64, 64)
-    m.flat = {TOOTH, EYEW, PUPIL, NOSE}
+    m.flat = {TOOTH, PUPIL, NOSE}
     # body
     m.ellipsoid((32, 21, 22), (17, 4, 18), RED)                        # cape behind
     m.ellipsoid((32, 30, 17), (15, 10, 15), FUR)                       # torso
@@ -42,33 +42,34 @@ def ironpaw():
     m.ellipsoid((49, 30, 32), (7.5, 6.5, 3.5), IRON)
     m.capsule((14, 31, 26), (13, 35, 8), 5.2, FUR)                     # far arm down, fist at the hip
     m.ellipsoid((13, 36, 6), (6, 6, 6), FUR)
-    m.capsule((50, 31, 27), (52, 40, 32), 5.2, FUR)                    # near arm raised
-    m.capsule((51.5, 37, 31), (52, 42, 33.5), 6.3, IRON)               # gauntlet
-    m.ellipsoid((52, 46, 35), (7.5, 6.5, 7), FUR)                      # fist
-    for x in (47.5, 52, 56.5):                                         # iron claws
-        m.cone((x, 50, 36.5), (x + 1.5, 60, 44), 2.4, CLAW)
-    # head
-    m.ellipsoid((32, 32, 44), (14.5, 12, 12.5), FUR)
-    m.ellipsoid((18, 28, 54), (5.2, 4.5, 5.2), FUR)                    # ears
-    m.ellipsoid((46, 28, 54), (5.2, 4.5, 5.2), FUR)
-    m.ellipsoid((18, 32, 54.5), (3, 2, 3), PINK)
-    m.ellipsoid((46, 32, 54.5), (3, 2, 3), PINK)
-    m.ellipsoid((32, 43, 42), (7.8, 8.5, 5), CREAM)                    # snout
-    m.ellipsoid((32, 41, 31), (7.2, 7.8, 3.6), CREAM)                  # lower jaw
-    m.ellipsoid((32, 42, 36.2), (6, 6.4, 1.9), MOUTH)                  # open mouth
-    m.ellipsoid((32, 41, 34.4), (3.6, 4.2, 1.1), TONGUE)
-    for x in (27.5, 36.5):                                             # fangs
-        m.cone((x, 47, 38), (x, 47, 33.3), 1.5, TOOTH)
-        m.cone((x + (1.5 if x < 32 else -1.5), 47, 33.2), (x + (1.5 if x < 32 else -1.5), 47, 37), 1.2, TOOTH)
-    m.ellipsoid((32, 51, 44.5), (2.6, 2.1, 2.1), NOSE)
-    for x in (23, 41):                                                 # eyes
-        m.ellipsoid((x, 42.5, 49), (3.1, 2.4, 2.9), EYEW)
-        m.ellipsoid((x + (0.8 if x < 32 else -0.8), 44.2, 48.6), (1.9, 1.3, 1.9), IRIS)
-        m.ellipsoid((x + (1.0 if x < 32 else -1.0), 45.2, 48.5), (1.0, 0.8, 1.0), PUPIL)
-    m.capsule((16, 41, 54.5), (27.5, 44, 51.2), 1.7, BROW)             # angry brows
-    m.capsule((48, 41, 54.5), (36.5, 44, 51.2), 1.7, BROW)
-    for k in range(3):                                                 # claw scars on the left side of the face
-        m.mark_surface([(20 + k * 2.6 + t * 3, 56 - t * 15) for t in np.linspace(0, 1, 24)], FUR, SCAR)
+    m.capsule((49, 31, 27), (46, 40, 30), 5.2, FUR)                    # near arm raised across the chest
+    m.capsule((47, 37, 29), (45, 42, 31), 6.3, IRON)                   # gauntlet
+    m.ellipsoid((44, 46, 32), (7, 6, 6.5), FUR)                        # fist
+    for x in (40, 44, 48):                                             # iron claws
+        m.cone((x, 49, 33), (x + 2, 59, 37), 2.3, CLAW)
+    # head: a round skull, a long bear muzzle with the nose on its tip, a roaring jaw below it
+    m.ellipsoid((32, 31, 45), (14, 12.5, 12.5), FUR)
+    m.ellipsoid((32, 33, 38), (11, 9, 5), FUR)                         # heavy cheeks / jowls
+    m.ellipsoid((19.5, 28, 55), (4.6, 4, 4.6), FUR)                    # round ears
+    m.ellipsoid((44.5, 28, 55), (4.6, 4, 4.6), FUR)
+    m.ellipsoid((19.5, 31.5, 55.3), (2.6, 1.5, 2.6), PINK)
+    m.ellipsoid((44.5, 31.5, 55.3), (2.6, 1.5, 2.6), PINK)
+    m.ellipsoid((32, 43, 43), (6, 9, 4.6), CREAM)                      # muzzle
+    m.ellipsoid((32, 51.5, 45.2), (3.2, 2.2, 2.1), NOSE)               # nose on the muzzle tip
+    m.ellipsoid((32, 41, 35), (5.6, 8, 2.6), CREAM)                    # lower jaw
+    m.ellipsoid((32, 43, 38.6), (4.8, 7.4, 1.6), MOUTH)                # the open mouth between them
+    m.ellipsoid((32, 42, 37.2), (3, 5, 0.9), TONGUE)
+    for x in (28.5, 35.5):                                             # fangs, top and bottom
+        m.cone((x, 49, 40.4), (x, 49, 37.2), 1.3, TOOTH)
+        m.cone((x + (0.8 if x < 32 else -0.8), 47.5, 36.6), (x + (0.8 if x < 32 else -0.8), 47.5, 39.2), 1.1, TOOTH)
+    for x in (25.5, 38.5):                                             # small fierce eyes above the muzzle
+        m.ellipsoid((x, 41.5, 49), (2.8, 1.6, 2.3), EYEW)
+        m.ellipsoid((x + (0.5 if x < 32 else -0.5), 42.6, 48.8), (2.0, 1.0, 1.9), IRIS)
+        m.ellipsoid((x + (0.7 if x < 32 else -0.7), 43.4, 48.7), (0.9, 0.6, 1.1), PUPIL)
+    m.capsule((20.5, 40.5, 53), (28.5, 43, 51.6), 1.1, BROW)           # angry brow ridges
+    m.capsule((43.5, 40.5, 53), (35.5, 43, 51.6), 1.1, BROW)
+    for k in range(3):                                                 # claw scars over the left eye
+        m.mark_surface([(21 + k * 2.4 + t * 2.5, 56 - t * 14) for t in np.linspace(0, 1, 30)], FUR, SCAR)
     return m
 
 
@@ -76,8 +77,10 @@ if __name__ == "__main__":
     from PIL import Image
     out = os.environ.get("SHEET_DIR", "/tmp")
     m = ironpaw()
-    S = Image.new("RGB", (4 * 520, 520), (30, 24, 54))
-    for i, yaw in enumerate((0.45, 0.65, 0.85, 1.05)):
-        im = render(m, RAMPS, yaw=yaw, pitch=0.1, scale=1.15, center=(32, 32, 31)).resize((512, 512), Image.NEAREST)
-        S.paste(im, (i * 520, 0), im)
+    old = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "chars", "ironpaw.png")).convert("RGBA").resize((480, 480), Image.NEAREST)
+    S = Image.new("RGB", (4 * 490, 480), (30, 24, 54))
+    S.paste(old, (0, 0), old)
+    for i, (size, yaw) in enumerate(((96, 0.45), (96, 0.7), (96, 0.95))):
+        im = render(m, RAMPS, size=size, yaw=yaw, pitch=0.12, scale=1.5 * size / 64, center=(32, 32, 38)).resize((480, 480), Image.NEAREST)
+        S.paste(im, ((i + 1) * 490, 0), im)
     S.save(os.path.join(out, "voxel_pilot.png"))
