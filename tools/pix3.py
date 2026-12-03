@@ -25,6 +25,17 @@ class Cv:
         self.w, self.h = w, h
         self.px = np.zeros((h, w, 4), np.uint8)
         self.yy, self.xx = np.mgrid[0:h, 0:w]
+        self.layers = []                      # sprite-stack layers: one RGBA image per drawing step, back to front
+        self._mark = self.px.copy()
+
+    def flush(self):
+        """Closes the current layer: everything drawn since the last flush (a part plus its face / detail stamps)."""
+        diff = (self.px != self._mark).any(axis=2)
+        if diff.any():
+            layer = np.zeros_like(self.px)
+            layer[diff] = self.px[diff]
+            self.layers.append(layer)
+        self._mark = self.px.copy()
 
     def poly(self, *pts):
         m = Image.new("L", (self.w, self.h), 0)
@@ -41,6 +52,7 @@ class Cv:
         """ramp = [highlight, light, mid, dark, deep], hue-shifted (warm lights, cool/purple shadows). Light from the
         upper left. Shading bands hug the edges; with fur=True their inner edge is jagged (pointed tufts).
         Selective outline: the lit (top) side gets the dark tone, the rest the deep tone."""
+        self.flush()
         col = [rgb(c) for c in ramp]
         if outline:
             g = m | shift(m, 1, 0) | shift(m, -1, 0) | shift(m, 0, 1) | shift(m, 0, -1)

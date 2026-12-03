@@ -63,6 +63,11 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   `dark_<fighter>`, art `assets/chars/<fighter>_dark.png` from `dark_variant()` in gen_fighters.py, `Characters.base/def/
   portrait` resolve it; it plays your theme slower/lower; same CPU level as the previous fight). CPU levels go to 20 (`CpuPlayer.MAX_LEVEL`); from level 11 it looks one piece
   ahead; `aim` + `want` make it steer toward the clears its special needs (quad recipes stay rare).
+- Sprite stacking (idea from RayFernando1337/sprite-stack-kit, MIT; no code copied): `pix3.Cv` records every drawing step as a layer
+  (`flush()` / `layers`); `gen_fighters.py` `LAYERED` fighters also write `<id>_layers.png` (+ `_dark_layers.png`): layers side by side, 72 px cells,
+  art at (4, 4). `Characters.layers(id)` returns it; `Portrait._draw_stack` shifts each layer sideways by whole pixels in proportion to its depth
+  (slow sway + breathing), so every screen that shows the fighter animates. Only IRONPAW so far. The title logo and falling pieces are drawn as
+  piles of tinted copies (`title.gd` `LOGO_STACK` / `STACK`; the shift of a rotated piece's layers stays vertical).
 - PRACTICE mode (`mode == "practice"`): same flow as the ladder (level -> you -> opponent), one fight, not recorded; result card
   offers REMATCH / OPPONENT / MENU. The CPU uses hold from Lv 4 (`HOLD_FROM`) when the other piece scores clearly better.
   The VS level card shows the lifetime skill estimate. The summary screen has a landscape layout and shrinks rows to fit.

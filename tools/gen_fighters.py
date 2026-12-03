@@ -463,6 +463,20 @@ def dark_variant(im):
 
 
 
+LAYERED = ("ironpaw",)   # fighters that also get a sprite-stack atlas (see Portrait / Characters.layers)
+CELL = 72                # one layer in the atlas: 64 px art + 4 px margin so the parallax shift never leaks into the next cell
+
+
+def layer_atlas(cv):
+    """All layers side by side: <n * 72> x 72 RGBA, each layer's art at (4, 4) inside its cell."""
+    cv.flush()
+    n = len(cv.layers)
+    im = Image.new("RGBA", (CELL * n, CELL), (0, 0, 0, 0))
+    for i, layer in enumerate(cv.layers):
+        im.paste(Image.fromarray(layer, "RGBA"), (i * CELL + 4, 4))
+    return im
+
+
 def main(only=None):
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "chars")
     os.makedirs(out, exist_ok=True)
@@ -471,7 +485,13 @@ def main(only=None):
     for i, (cid, fn) in enumerate(FIGHTERS.items()):
         if only and cid not in only:
             continue
-        im = fn().image(UP)
+        cv = fn()
+        im = cv.image(UP)
+        if cid in LAYERED:
+            atlas = layer_atlas(cv)
+            atlas.save(os.path.join(out, cid + "_layers.png"))
+            dark_variant(atlas).save(os.path.join(out, cid + "_dark_layers.png"))
+            print(cid, len(cv.layers), "layers")
         im.save(os.path.join(out, cid + ".png"))
         dark_variant(im).save(os.path.join(out, cid + "_dark.png"))
         half = im.resize((cell, cell), Image.NEAREST)
