@@ -81,7 +81,6 @@ class Model:
                     n[..., 0] += s * dx
                     n[..., 1] += s * dy
                     n[..., 2] += s * dz
-        n = -n
         ln = np.linalg.norm(n, axis=3, keepdims=True)
         return n / np.maximum(ln, 1e-6)
 

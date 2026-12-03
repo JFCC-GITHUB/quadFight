@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from voxel import Model, render
 
-FUR, CREAM, IRON, RED, PINK, MOUTH, TOOTH, EYEW, IRIS, PUPIL, BROW, SCAR, NOSE, CLAW, GOLD, TONGUE = range(1, 17)
+FUR, CREAM, IRON, RED, PINK, MOUTH, TOOTH, EYEW, IRIS, PUPIL, BROW, SCAR, NOSE, CLAW, GOLD, TONGUE, LEATHER = range(1, 18)
 RAMPS = {
     FUR: ["#ffd496", "#ea9f50", "#c0702e", "#7e4220"],
     CREAM: ["#fff7df", "#f6dca8", "#d6ab72", "#96694a"],
@@ -23,7 +23,16 @@ RAMPS = {
     CLAW: ["#ffffff", "#e4edff", "#9db2da", "#5c6c9c"],
     GOLD: ["#fff8c0", "#ffd450", "#e09a28", "#a0602a"],
     TONGUE: ["#ff9ab0", "#e8607a", "#b83a58", "#7a1c3a"],
+    LEATHER: ["#c89060", "#8a5634", "#5c3622", "#341c14"],
 }
+# small full-body sprites: fewer, more contrasting tones read better at ~48 px
+RAMPS_SMALL = dict(RAMPS)
+RAMPS_SMALL.update({
+    FUR: ["#ffcf8a", "#d98a3e", "#9c5226", "#552a16"],
+    IRON: ["#ffffff", "#bcd0ee", "#6f84b4", "#353c6a"],
+    RED: ["#ffa08a", "#f0463c", "#a82034", "#550f26"],
+    CREAM: ["#fffbe8", "#f8dba0", "#cc9c62", "#7c5236"],
+})
 
 
 def ironpaw():
@@ -70,6 +79,48 @@ def ironpaw():
     m.capsule((43.5, 40.5, 53), (35.5, 43, 51.6), 1.1, BROW)
     for k in range(3):                                                 # claw scars over the left eye
         m.mark_surface([(21 + k * 2.4 + t * 2.5, 56 - t * 14) for t in np.linspace(0, 1, 30)], FUR, SCAR)
+    return m
+
+
+def ironpaw_full():
+    """IRONPAW as a small full-body fighter: big head, stance, cape, iron claws (chibi proportions)."""
+    m = Model(48, 44, 56)
+    m.flat = {TOOTH, PUPIL, NOSE, EYEW}
+    m.ellipsoid((24, 12, 22), (12, 2.5, 13), RED)                      # cape behind
+    m.ellipsoid((17, 23, 2.5), (4, 6, 2.5), LEATHER)                   # boots
+    m.ellipsoid((31, 23, 2.5), (4, 6, 2.5), LEATHER)
+    m.capsule((18, 20, 5), (19, 20, 14), 4.3, FUR)                     # legs
+    m.capsule((30, 20, 5), (29, 20, 14), 4.3, FUR)
+    m.ellipsoid((24, 20, 23), (11, 8, 9), FUR)                         # torso
+    m.ellipsoid((24, 25, 24), (8, 4, 7), IRON)                         # breastplate
+    m.ellipsoid((24, 20, 15.5), (10.5, 8, 2.6), LEATHER)               # belt
+    m.ellipsoid((24, 28, 15.5), (1.8, 1, 1.8), GOLD)
+    m.ellipsoid((13, 20, 30), (4.8, 4.5, 3), IRON)                     # pauldrons
+    m.ellipsoid((35, 20, 30), (4.8, 4.5, 3), IRON)
+    m.capsule((13, 21, 28), (12, 22, 19), 3.3, FUR)                    # far arm down
+    m.ellipsoid((12, 23, 17), (3.8, 3.8, 3.8), FUR)
+    m.capsule((35, 21, 28), (38, 28, 29), 3.3, FUR)                    # near arm forward
+    m.capsule((37, 26, 29), (38.5, 30, 30), 3.8, IRON)                 # gauntlet
+    m.ellipsoid((39, 32, 30.5), (4, 3.6, 3.8), FUR)                    # fist
+    for x in (36.5, 39.5, 42.5):                                       # iron claws
+        m.cone((x, 34.5, 31.5), (x + 1, 42, 35), 1.3, CLAW)
+    m.ellipsoid((24, 21, 41), (10, 9, 9), FUR)                         # big head
+    m.ellipsoid((16, 19, 49), (3.4, 3, 3.4), FUR)                      # ears
+    m.ellipsoid((32, 19, 49), (3.4, 3, 3.4), FUR)
+    m.ellipsoid((16, 21.5, 49.3), (1.8, 1, 1.8), PINK)
+    m.ellipsoid((32, 21.5, 49.3), (1.8, 1, 1.8), PINK)
+    m.ellipsoid((24, 29, 39), (4.6, 5.2, 3.2), CREAM)                  # muzzle
+    m.ellipsoid((24, 34, 40.3), (2.1, 1.4, 1.5), NOSE)
+    m.ellipsoid((24, 30, 35.8), (3.2, 3.6, 1.2), MOUTH)                # roaring mouth
+    for x in (22, 26):
+        m.cone((x, 33, 37), (x, 33, 35), 0.9, TOOTH)
+    for x in (20, 28):                                                 # eyes
+        m.ellipsoid((x, 28.6, 43), (1.6, 1, 1.5), EYEW)
+        m.ellipsoid((x + (0.4 if x < 24 else -0.4), 29.4, 42.8), (0.8, 0.6, 1.0), PUPIL)
+    m.capsule((16.5, 28, 45.5), (22, 30, 44.2), 0.9, BROW)
+    m.capsule((31.5, 28, 45.5), (26, 30, 44.2), 0.9, BROW)
+    for k in range(2):
+        m.mark_surface([(17 + k * 2 + t * 2, 48 - t * 9) for t in np.linspace(0, 1, 16)], FUR, SCAR)
     return m
 
 
