@@ -166,8 +166,8 @@ static func button_box(scheme: Array, pressed: bool, radius: int = 18) -> StyleB
 	return s
 
 
-static func draw_block(ci: CanvasItem, kind: int, rect: Rect2, alpha: float = 1.0) -> void:
-	ci.draw_texture_rect(block_texture(Settings.theme, kind), rect, false, Color(1, 1, 1, alpha))
+static func draw_block(ci: CanvasItem, kind: int, rect: Rect2, alpha: float = 1.0, shade: float = 1.0) -> void:
+	ci.draw_texture_rect(block_texture(Settings.theme, kind), rect, false, Color(shade, shade, shade, alpha))
 
 
 static func draw_ghost(ci: CanvasItem, kind: int, rect: Rect2) -> void:

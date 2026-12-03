@@ -94,6 +94,16 @@ static func def(id: String) -> Dictionary:
 	return LIST[0]
 
 
+## Sprite-stack atlas of a fighter (layers side by side, 72 px cells, back to front), or null when it only has a flat portrait.
+const LAYERS := {"ironpaw": preload("res://assets/chars/ironpaw_layers.png")}
+const DARK_LAYERS := {"ironpaw": preload("res://assets/chars/ironpaw_dark_layers.png")}
+
+
+static func layers(id: String) -> Texture2D:
+	var d: Dictionary = DARK_LAYERS if is_dark(id) else LAYERS
+	return d.get(base(id))
+
+
 static func portrait(id: String) -> Texture2D:
 	return DARK_PORTRAITS[base(id)] if is_dark(id) else PORTRAITS[id]
 

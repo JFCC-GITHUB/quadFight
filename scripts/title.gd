@@ -13,6 +13,10 @@ var options_open := false
 var land := false  # 960x540 layout: logo on the left, buttons on the right
 
 
+const STACK := 4        # layers per falling piece in the background
+const LOGO_STACK := 7   # layers of the logo
+
+
 func _ready() -> void:
 	for i in 12:
 		falling.append(_new_piece(randf_range(-120, size.y)))
@@ -89,10 +93,12 @@ func _draw() -> void:
 	for p in falling:
 		var cell: float = p["cell"]
 		var center := Vector2(p["x"], p["y"])
-		draw_set_transform(center, p["angle"])
 		var cells := Pieces.cells(p["kind"], p["rot"])
-		for c in cells:
-			Style.draw_block(self, p["kind"], Rect2(Vector2(c) * cell - Vector2(cell, cell) * 1.5, Vector2(cell, cell)), 0.28)
+		for k in STACK:  # sprite stack: the same piece piled up in layers, each one higher and lighter (the shift stays vertical)
+			draw_set_transform(center + Vector2(0, -k * cell * 0.1), p["angle"])
+			for c in cells:
+				Style.draw_block(self, p["kind"], Rect2(Vector2(c) * cell - Vector2(cell, cell) * 1.5, Vector2(cell, cell)),
+					0.2, 0.5 + 0.5 * k / float(STACK - 1))
 	draw_set_transform(Vector2.ZERO)
 
 	# Logo
@@ -100,7 +106,12 @@ func _draw() -> void:
 	var logo_h: float = logo_w * Style.LOGO.get_height() / Style.LOGO.get_width()
 	var bob := sin(time * 1.8) * 6.0
 	var cx := 280.0 if land else size.x * 0.5
-	draw_texture_rect(Style.LOGO, Rect2(cx - logo_w * 0.5, (64 if land else 120) + bob, logo_w, logo_h), false)
+	var sway := sin(time * 1.1)
+	for k in LOGO_STACK:  # the logo as a stack of layers: thick letters that lean as they sway
+		var depth := float(k - (LOGO_STACK - 1))   # -(n-1) at the back ... 0 at the front
+		var shade := 0.28 + 0.72 * float(k) / float(LOGO_STACK - 1)
+		var r := Rect2(cx - logo_w * 0.5 + sway * depth * 1.3, (64 if land else 120) + bob + depth * 1.6, logo_w, logo_h)
+		draw_texture_rect(Style.LOGO, r, false, Color(shade, shade, shade, 1.0))
 
 	# Best score pill
 	var pill := Rect2(cx - 120.0, 336 if land else 396, 240, 50)
