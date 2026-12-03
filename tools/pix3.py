@@ -85,6 +85,20 @@ class Cv:
         ys = np.nonzero(m)[0]
         return (ys.min() + ys.max()) / 2 if len(ys) else 0
 
+    def flat(self, m, base, shadow, light=None, ink="#1a0d12", thick=2):
+        """Fighting-game select-art look: a thick ink outline, big flat colour areas, one hard shadow band on the lower
+        right and a thin highlight on the upper left. No dithering, no texture noise."""
+        self.flush()
+        g = m.copy()
+        for _ in range(thick):
+            g = g | shift(g, 1, 0) | shift(g, -1, 0) | shift(g, 0, 1) | shift(g, 0, -1)
+        self.px[g & ~m] = (*rgb(ink), 255)
+        self.px[m] = (*rgb(base), 255)
+        if shadow:
+            self.px[m & ~shift(m, -3, -4)] = (*rgb(shadow), 255)
+        if light:
+            self.px[m & ~shift(m, 1, 2) & (self.xx < self.cx(m) + 2)] = (*rgb(light), 255)
+
     def stamp(self, x, y, rows, pal):
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
