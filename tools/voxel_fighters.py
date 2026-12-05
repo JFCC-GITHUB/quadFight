@@ -200,6 +200,43 @@ def mecha_bear():
     return m
 
 
+def mecha_variant(kind):
+    """Other fighters in the mecha look: the bear's body with a new head / back (wolf, owl, turtle). Palettes: MECHA_PALS."""
+    m = mecha_bear()
+    b = m.box
+    b((14, 17, 51), (34, 22, 58), 0)                                   # drop the bear ears
+    if kind == "wolf":
+        for x0 in (14, 30):                                            # tall pointed ears
+            b((x0, 17, 51), (x0 + 4, 22, 55), ARMOR); b((x0 + 1, 18, 56), (x0 + 3, 21, 59), ARMOR)
+            b((x0 + 1, 22, 52), (x0 + 3, 22, 56), ORANGE)
+        b((19, 31, 36), (29, 41, 40), 0); b((18, 31, 36), (30, 40, 41), ARMOR)   # long snout
+        b((22, 41, 38), (26, 41, 40), GRAPHITE)
+        b((17, 6, 20), (31, 14, 31), ORANGE)                           # bushy tail pack
+    elif kind == "owl":
+        for x0 in (15, 29):                                            # ear tufts
+            b((x0, 17, 51), (x0 + 3, 22, 54), ARMOR); b((x0, 17, 55), (x0 + 1, 21, 57), ARMOR)
+        b((16, 31, 43), (32, 31, 46), 0)
+        for x0 in (16, 25):                                            # two big round eyes
+            b((x0, 31, 41), (x0 + 6, 32, 47), GRAPHITE); b((x0 + 1, 32, 42), (x0 + 5, 33, 46), VISOR)
+            b((x0 + 3, 33, 43), (x0 + 3, 33, 45), PUPIL)
+        b((19, 31, 36), (29, 36, 41), 0); b((22, 32, 36), (26, 38, 40), ORANGE)   # beak
+        b((4, 8, 17), (11, 14, 33), ARMOR); b((37, 8, 17), (44, 14, 33), ARMOR)   # folded wings
+    else:                                                              # turtle
+        b((19, 31, 36), (29, 36, 41), 0); b((18, 31, 36), (30, 35, 41), ARMOR)
+        b((11, 6, 15), (37, 14, 33), ORANGE); b((14, 6, 33), (34, 14, 38), ORANGE)  # big shell
+        b((17, 7, 19), (31, 7, 30), GRAPHITE)
+        b((14, 14, 47), (34, 30, 48), GRAPHITE)
+    return m
+
+
+MECHA_PALS = {
+    "bear": {ARMOR: ["#9fb4ff", "#4f6ad8", "#2f3f96", "#1a2152"], ORANGE: ["#fff2a0", "#ffd23a", "#d29a12", "#7a5208"]},
+    "wolf": {ARMOR: ["#e6eef8", "#9fb0c8", "#5f6f90", "#2e364f"], ORANGE: ["#d6fbff", "#6fe6f2", "#2fa6c8", "#14607a"]},
+    "owl": {ARMOR: ["#d8b896", "#a87a52", "#6e4a30", "#3a2418"], ORANGE: ["#ffe9a0", "#ffb52a", "#d27a12", "#7a3e08"]},
+    "turtle": {ARMOR: ["#b6e884", "#62b84a", "#357a34", "#1a4220"], ORANGE: ["#f2e0a8", "#c8a45a", "#8c6a32", "#4a3414"]},
+}
+
+
 if __name__ == "__main__":
     from PIL import Image
     out = os.environ.get("SHEET_DIR", "/tmp")
