@@ -166,7 +166,7 @@ def ironpaw_blocky():
 def mecha_bear():
     """An original mecha bear for IRONPAW: a bear-shaped armour suit built from boxes (white plates, orange trim,
     graphite joints, a glowing visor). Not modelled on any existing robot design."""
-    m = Model(48, 44, 58)
+    m = Model(48, 44, 68)
     m.flat = {VISOR, PUPIL}
     b = m.box
     b((16, 9, 17), (32, 13, 32), GRAPHITE)                             # backpack
@@ -207,8 +207,9 @@ def mecha_variant(kind):
     b((14, 17, 51), (34, 22, 58), 0)                                   # drop the bear ears
     if kind == "wolf":
         for x0 in (14, 30):                                            # tall pointed ears
-            b((x0, 17, 51), (x0 + 4, 22, 55), ARMOR); b((x0 + 1, 18, 56), (x0 + 3, 21, 59), ARMOR)
-            b((x0 + 1, 22, 52), (x0 + 3, 22, 56), ORANGE)
+            b((x0 - 1, 16, 51), (x0 + 5, 24, 56), ARMOR); b((x0, 17, 57), (x0 + 4, 23, 61), ARMOR)
+            b((x0 + 1, 18, 62), (x0 + 3, 22, 64), ORANGE)              # glowing tips
+            b((x0 + 1, 24, 52), (x0 + 3, 24, 59), GRAPHITE)           # dark inner ear
         b((19, 31, 36), (29, 41, 40), 0); b((18, 31, 36), (30, 40, 41), ARMOR)   # long snout
         b((22, 41, 38), (26, 41, 40), GRAPHITE)
         b((17, 6, 20), (31, 14, 31), ORANGE)                           # bushy tail pack
@@ -223,8 +224,8 @@ def mecha_variant(kind):
         b((4, 8, 17), (11, 14, 33), ARMOR); b((37, 8, 17), (44, 14, 33), ARMOR)   # folded wings
     else:                                                              # turtle
         b((19, 31, 36), (29, 36, 41), 0); b((18, 31, 36), (30, 35, 41), ARMOR)
-        b((11, 6, 15), (37, 14, 33), ORANGE); b((14, 6, 33), (34, 14, 38), ORANGE)  # big shell
-        b((17, 7, 19), (31, 7, 30), GRAPHITE)
+        b((8, 4, 12), (40, 15, 36), ORANGE); b((11, 4, 37), (37, 15, 43), ORANGE)   # big shell, wider than the body
+        b((8, 4, 24), (40, 15, 25), GRAPHITE); b((23, 4, 12), (25, 15, 43), GRAPHITE)  # shell seams
         b((14, 14, 47), (34, 30, 48), GRAPHITE)
     return m
 
