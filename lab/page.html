@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>四方對戰新美術樣品</title>
+<meta name="claude:search" content="落下方塊對戰遊戲的新美術樣品頁：疊層像素角色與立體方塊。上半部是自動對戰的手機版面示意，可以施放大招、擊倒對手、切換新舊方塊；下半部可以旋轉四個角色並切換姿勢。深紫石板底色、像素風。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2b2140;color:#f3eefc;font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px 16px 0;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:20px 40px}
+h1{font-size:34px;line-height:1.1;margin:0 0 10px}
+h2{font-size:24px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 14px;max-width:36em}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#play{aspect-ratio:9/16;grid-row:1/3}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:0;border-radius:4px;background:#57536a;color:#fff;box-shadow:inset 0 -4px #3a364b;cursor:pointer}
+button[aria-pressed=true]{background:#d8443c;box-shadow:inset 0 -4px #8a2420}
+button:focus-visible,input:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+input{width:100%;height:44px;accent-color:#f2c230}
+section.view{background:#57536a;margin-top:28px;padding:28px 16px 36px}
+.view>div{max-width:1048px;margin:auto}
+.view button{background:#2b2140;box-shadow:inset 0 -4px #1b142a}
+.view button[aria-pressed=true]{background:#d8443c;box-shadow:inset 0 -4px #8a2420}
+#show{max-width:640px;margin:0 auto}
+small{font-size:14px;color:#cbc3dd}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#play{grid-row:auto}h1{font-size:30px}}
+</style></head><body>
+<main>
+<canvas id="play" width="1080" height="1920" role="img" aria-label="自動對戰示意：左邊大盤面、右邊對手小盤面，兩側站著角色"></canvas>
+<div>
+<h1>四方對戰新美術樣品</h1>
+<p>畫面會自動對戰，版面接近手機上的正式遊戲，角色改成站在盤面兩側。請看角色、方塊和消行的感覺。</p>
+<div class="row" id="acts">
+<button id="quadBtn">消四行</button><button id="castBtn">我方放大招</button><button id="hitBtn">對手放大招</button><button id="koBtn">擊倒對手</button>
+</div>
+<h2>方塊</h2>
+<div class="row"><button id="newB" aria-pressed="true">新：立體刻紋</button><button id="oldB" aria-pressed="false">現在：糖果</button></div>
+<h2>對戰角色</h2>
+<div class="row" id="who"></div>
+<small id="fps"></small>
+</div>
+</main>
+<section class="view"><div>
+<h2>角色檢視</h2>
+<div class="row" id="pick"></div>
+<div class="row" id="pose"></div>
+<canvas id="show" width="1280" height="960" role="img" aria-label="放大的角色，可旋轉"></canvas>
+<label for="turn">方向（48 個角度）</label><input id="turn" type="range" min="0" max="47" value="43">
+<div class="row"><button id="spin" aria-pressed="true">自動旋轉</button><button id="brk">切片散開</button></div>
+</div></section>
+<script>
+{
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const NAMES = {bastion: "BASTION", blaze: "BLAZE", ironpaw: "IRONPAW", maskcat: "MASKCAT"}, IDS = Object.keys(NAMES);
+const COL = {bastion: "#4ab0ff", blaze: "#ff7a2a", ironpaw: "#e0904a", maskcat: "#e070ff"};
+const POSES = [["站立", 0], ["走路", 1], ["放大招", 3], ["受擊", 4]];
+const RIGHT = 43, LEFT = 5, SE = Math.sin(40 * Math.PI / 180), CE = Math.cos(40 * Math.PI / 180);
+const SHAPES = [[[0,1],[1,1],[2,1],[3,1]], [[0,0],[1,0],[0,1],[1,1]], [[1,0],[0,1],[1,1],[2,1]], [[1,0],[2,0],[0,1],[1,1]],
+  [[0,0],[1,0],[1,1],[2,1]], [[0,0],[0,1],[1,1],[2,1]], [[2,0],[0,1],[1,1],[2,1]]];
+const load = src => { const i = new Image(); i.src = src; return i; };
+for (const f of Object.values(D.fighters)) { f.at = load(f.img); f.sl = load(f.slices); }
+const blockSl = D.blocks.map(b => load(b.slices)), tiles = load(D.tiles), oldTiles = load(D.old);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let oldStyle = false, t = 0;
+
+// one fighter: a single image copy from the baked atlas
+function fighter(c, id, x, y, s, ang, pose, white) {
+  const f = D.fighters[id], a = ((Math.round(ang) % 48) + 48) % 48;
+  if (white) c.filter = "brightness(3)";
+  c.drawImage(f.at, a * f.fw, pose * f.fh, f.fw, f.fh, Math.round(x - f.px * s), Math.round(y - f.py * s), f.fw * s, f.fh * s);
+  c.filter = "none";
+}
+// slices fly apart; n = how many slices are drawn
+function burst(c, img, w, l, h, x, y, s, ang, age, n, seed) {
+  for (let i = 0; i < n; i++) {
+    const z = Math.floor(i * h / n), q = Math.sin((z + seed * 31) * 12.9898) * 43758.5453, r = q - Math.floor(q);
+    if (age > .35 + r * .55) continue;
+    const a = ang + (r - .5) * 9 * age;
+    c.save();
+    c.translate(x + (r - .5) * 60 * age * s, y + s * (-(z * (CE + age * 1.6)) + 70 * age * age * r));
+    c.transform(Math.cos(a), SE * Math.sin(a), -Math.sin(a), SE * Math.cos(a), 0, 0);
+    c.drawImage(img, z * w, 0, w, l, -w / 2 * s, -l / 2 * s, w * s, l * s);
+    c.restore();
+  }
+}
+function block(c, k, x, y, s) {
+  if (oldStyle) return c.drawImage(oldTiles, k * 60, 0, 60, 60, x, y, s, s);
+  if (s < 15) return c.drawImage(tiles, k * 15, 20, 5, 5, x, y, s, s);
+  c.drawImage(tiles, k * 15, 0, 15, 20, x, y - s / 3, s, s * 4 / 3);
+}
+
+// ---- a board that plays itself
+const rot = cells => { const m = Math.max(...cells.map(p => p[1])); const r = cells.map(([x, y]) => [m - y, x]), a = Math.min(...r.map(p => p[0])), b = Math.min(...r.map(p => p[1])); return r.map(([x, y]) => [x - a, y - b]); };
+class Board {
+  constructor(speed) { this.speed = speed; this.reset(); }
+  reset() { this.g = Array.from({length: 20}, () => Array(10).fill(-1)); this.lines = 0; this.next = this.rnd(); this.wait = 0; this.dead = false; this.clear = null; this.spawn();
+    for (let y = 16; y < 20; y++) for (let x = 0; x < 9; x++) this.g[y][x] = (x + y * 2) % 7; }
+  rnd() { return Math.floor(Math.random() * 7); }
+  fits(c, x, y) { return c.every(([a, b]) => x + a >= 0 && x + a < 10 && y + b < 20 && (y + b < 0 || this.g[y + b][x + a] < 0)); }
+  drop(c, x, y = -2) { while (this.fits(c, x, y + 1)) y++; return y; }
+  spawn() {
+    this.k = this.next; this.next = this.rnd();
+    let best = -1e9, c = SHAPES[this.k];
+    for (let r = 0; r < 4; r++, c = rot(c)) for (let x = 0; x < 10; x++) {
+      if (!this.fits(c, x, -2)) continue;
+      const y = this.drop(c, x); if (y < 0) continue;
+      const g = this.g.map(q => q.slice()); for (const [a, b] of c) g[y + b][x + a] = 1;
+      let holes = 0, bump = 0, last = null, sum = 0; const full = g.filter(q => q.every(v => v >= 0)).length;
+      for (let i = 0; i < 10; i++) { let top = 20; for (let j = 0; j < 20; j++) if (g[j][i] >= 0) { if (top === 20) top = j; } else if (top < 20) holes++; sum += 20 - top; if (last !== null) bump += Math.abs(last - top); last = top; }
+      const v = full * 7.6 - holes * 9 - bump * 2.5 - sum * 5.1 + y * 4.5;
+      if (v > best) { best = v; this.c = c; this.x = x; }
+    }
+    if (best === -1e9) { this.dead = true; return; }
+    this.cx = 4; this.y = -2; this.to = this.drop(this.c, this.x);
+  }
+  garbage(n) { for (let i = 0; i < n; i++) { this.g.shift(); const gap = Math.floor(Math.random() * 10); this.g.push(Array.from({length: 10}, (_, x) => x === gap ? -1 : 7)); }
+    this.to = this.drop(this.c, this.x, -2); this.y = Math.min(this.y, this.to); }
+  tick(dt, onClear) {
+    if (this.dead) return;
+    if (this.clear) { this.clear.t += dt; if (this.clear.t > .3) { for (const r of this.clear.rows) { this.g.splice(r, 1); this.g.unshift(Array(10).fill(-1)); } this.clear = null; this.spawn(); } return; }
+    if (this.cx !== this.x && this.y > 0) this.cx += Math.sign(this.x - this.cx) * Math.min(1, dt * 14 * this.speed) , this.cx = Math.abs(this.cx - this.x) < .1 ? this.x : this.cx;
+    this.y += dt * (this.cx === this.x && this.y > 1 ? 34 : 7) * this.speed;
+    if (this.y < this.to) return;
+    for (const [a, b] of this.c) if (this.to + b >= 0) this.g[this.to + b][this.x + a] = this.k;
+    this.sweep(onClear);
+  }
+  quad(onClear) { if (this.dead || this.clear) return; for (let y = 16; y < 20; y++) this.g[y] = this.g[y].map((v, x) => v >= 0 ? v : (x + y * 2) % 7); this.sweep(onClear); }
+  sweep(onClear) {
+    const rows = []; this.g.forEach((q, i) => { if (q.every(v => v >= 0)) rows.push(i); });
+    if (!rows.length) return this.spawn();
+    this.lines += rows.length; onClear(rows, this.g); for (const r of rows) this.g[r] = Array(10).fill(-1);
+    this.clear = {rows, t: 0};
+  }
+  draw(c, ox, oy, s, ghost) {
+    for (let y = 19; y >= 0; y--) for (let x = 0; x < 10; x++) if (this.g[y][x] >= 0) block(c, this.g[y][x], ox + x * s, oy + y * s, s);   // bottom row first: the tops stay behind the row above
+    if (this.dead || this.clear) return;
+    const cx = Math.round(this.cx);
+    if (ghost) { const gy = this.drop(this.c, cx, Math.floor(this.y)); c.strokeStyle = "#ffffff70"; c.lineWidth = 2; for (const [a, b] of this.c) if (gy + b >= 0) c.strokeRect(ox + (cx + a) * s + 3, oy + (gy + b) * s + 3, s - 6, s - 6); }
+    for (const [a, b] of this.c.slice().sort((p, q) => q[1] - p[1])) if (this.y + b >= -.2) block(c, this.k, ox + (cx + a) * s, oy + Math.round((this.y + b) * s), s);
+  }
+}
+
+// ---- the demo match
+const P = $("play").getContext("2d"), me = new Board(1), foe = new Board(.8);
+const A = {id: "bastion", x: 62, y: 640, dir: RIGHT}, B = {id: "ironpaw", x: 478, y: 680, dir: LEFT};
+let bits = [], falls = [], shots = [], shake = 0, over = 0;
+for (const f of [A, B]) Object.assign(f, {pose: 0, left: 0, walk: 1.1, power: 0, turn: 0});
+const act = (f, pose, s) => { f.pose = pose; f.left = s; };
+function special(f, g, board) { if (f.gone || g.gone) return; act(f, 3, .8); shots.push({f, g, board, t: 0}); f.power = 0; }
+function ko(f) { if (f.gone) return; f.gone = true; falls.push({id: f.id, x: f.x, y: f.y, ang: f.dir * Math.PI / 24, age: 0}); (f === A ? B : A).turn = 48; over = 2.6; shake = .3; }
+function cleared(f, g, board) { return (rows, grid) => {
+  if (f === A && !oldStyle) for (const r of rows) for (let x = 0; x < 10; x++) bits.push({k: grid[r][x], x: 120 + x * 30 + 15, y: 112 + r * 30 + 28, age: -.02 * Math.abs(x - 4.5), seed: x + r * 10});
+  f.power += rows.length; if (f.power >= 4) special(f, g, board); else act(f, 3, .25);
+}; }
+function step(dt) {
+  t += dt; shake = Math.max(0, shake - dt);
+  if (over > 0) { over -= dt; if (over <= 0) { me.reset(); foe.reset(); for (const f of [A, B]) Object.assign(f, {gone: false, walk: 1.1, pose: 0, left: 0, power: 0, turn: 0}); } }
+  else { me.tick(dt, cleared(A, B, foe)); foe.tick(dt, cleared(B, A, me)); if (me.dead) ko(A); else if (foe.dead) ko(B); }
+  for (const f of [A, B]) { f.walk = Math.max(0, f.walk - dt); f.turn = Math.max(0, f.turn - dt * 40); if ((f.left -= dt) <= 0) f.pose = 0; }
+  for (const s of shots) { s.t += dt; if (s.t > .55 && !s.done) { s.done = true; if (!s.g.gone) { act(s.g, 4, .5); s.board.garbage(2); shake = .25; } } }
+  shots = shots.filter(s => !s.done);
+  for (const b of bits) b.age += dt; bits = bits.filter(b => b.age < .9);
+  for (const b of falls) b.age += dt; falls = falls.filter(b => b.age < .9);
+}
+function label(c, s, x, y, px, color, al = "center") { c.font = `700 ${px}px system-ui,sans-serif`; c.textAlign = al; c.fillStyle = color; c.fillText(s, x, y); }
+function panel(c, x, y, w, h, title) { c.fillStyle = "#191226"; c.fillRect(x, y, w, h); c.fillStyle = "#57536a"; c.fillRect(x, y, w, 3); if (title) label(c, title, x + w / 2, y + 22, 14, "#a79fc0"); }
+function piece(c, k, x, y, s) { const q = SHAPES[k], w = Math.max(...q.map(p => p[0])) + 1; for (const [a, b] of q.slice().sort((m, n) => n[1] - m[1])) block(c, k, x - w * s / 2 + a * s, y + b * s, s); }
+function scene() {
+  const c = P; c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = oldStyle;
+  c.fillStyle = "#2b2140"; c.fillRect(0, 0, 540, 960); c.fillStyle = "#57536a"; c.fillRect(0, 560, 540, 400);
+  c.fillStyle = "#67637c"; for (let i = 0; i < 12; i++) c.fillRect(0, 560 + i * i * 3.4, 540, 1);
+  c.fillStyle = "#3a2f55"; for (const x of [8, 116, 420, 528]) c.fillRect(x, 0, 6, 560); c.fillRect(0, 96, 540, 6);
+  label(c, String(me.lines * 120), 270, 78, 40, "#fff"); label(c, "SCORE", 270, 38, 15, "#a79fc0"); label(c, "Lv 5", 524, 62, 22, "#4fb4dc", "right");
+  if (shake) c.translate((Math.random() - .5) * 20 * shake, (Math.random() - .5) * 20 * shake);
+  c.fillStyle = "#0b0a14"; c.fillRect(114, 106, 312, 612); c.fillStyle = "#161026"; c.fillRect(120, 112, 300, 600);
+  c.fillStyle = "#1d1631"; for (let x = 0; x < 10; x += 2) c.fillRect(120 + x * 30, 112, 30, 600);
+  me.draw(c, 120, 112, 30, true);
+  panel(c, 12, 112, 100, 100, "HOLD"); piece(c, 2, 62, 156, 18);
+  panel(c, 12, 226, 100, 84, "INCOMING"); label(c, "0", 62, 290, 30, "#fff");
+  panel(c, 12, 322, 100, 84, "LINES"); label(c, String(me.lines), 62, 388, 30, "#fff");
+  panel(c, 428, 112, 100, 130, "NEXT"); piece(c, me.next, 478, 170, 20);
+  panel(c, 428, 262, 100, 238, "CPU"); c.fillStyle = "#0b0a14"; c.fillRect(428, 292, 100, 200); foe.draw(c, 428, 292, 10, false);
+  c.imageSmoothingEnabled = false;
+  for (const f of [A, B]) { if (f.gone) continue;
+    const off = f.walk * (f === A ? -130 : 130), pose = f.pose || (f.walk ? [0, 1, 0, 2][Math.floor(t * 7) % 4] : 0);
+    fighter(c, f.id, f.x + off, f.y, 2.5, f.dir + f.turn + (f.pose || f.walk ? 0 : Math.round(Math.sin(t * 1.6 + f.x) * 1.4)), pose, f.pose === 4 && f.left > .42); }
+  for (const f of [A, B]) { const y = f.y + 48; label(c, NAMES[f.id], f.x, y, 15, "#fff"); for (let i = 0; i < 4; i++) { c.fillStyle = i < f.power ? COL[f.id] : "#2b2140"; c.fillRect(f.x - 38 + i * 20, y + 8, 16, 10); } }
+  for (const b of falls) { const f = D.fighters[b.id]; burst(c, f.sl, f.w, f.l, f.h, b.x, b.y, 2.5, b.ang, b.age, f.h, 1); }
+  for (const b of bits) b.age < 0 ? block(c, b.k, b.x - 15, b.y - 28, 30) : burst(c, blockSl[b.k], 13, 6, 17, b.x, b.y, 2, 0, b.age, 6, b.seed);
+  for (const s of shots) { const k = s.t / .55, x = s.f.x + (s.g.x - s.f.x) * k, y = s.f.y - 70 - 120 * Math.sin(Math.PI * k); c.save(); c.translate(x, y); burst(c, blockSl[7], 13, 6, 17, 0, 14, 2.5, t * 14, 0, 17, 1); c.restore(); }
+  c.fillStyle = "#3a364b"; for (const [x, y, w, h] of [[78,745,70,58],[8,803,105,70],[113,803,105,70],[78,873,70,70]]) c.fillRect(x, y, w, h);
+  [["#4668c0",406,774],["#6cb844",322,838],["#d8443c",490,838],["#f2c230",406,902]].forEach(([q, x, y]) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, 40, 0, 7); c.fill(); });
+}
+
+// ---- viewer
+const S = $("show").getContext("2d"); let vid = "bastion", vpose = 0, spin = !still, ang = RIGHT, broke = -1;
+function view(dt) {
+  const f = D.fighters[vid], s = 20; if (spin) { ang = (ang + dt * 9) % 48; $("turn").value = Math.floor(ang); }
+  S.imageSmoothingEnabled = false; S.clearRect(0, 0, 1280, 960);
+  if (broke >= 0) { broke += dt; burst(S, f.sl, f.w, f.l, f.h, 640, 820, s, ang * Math.PI / 24, broke, f.h, 1); if (broke > 1.1) broke = -1; }
+  else fighter(S, vid, 640, 820, s, ang, vpose === 1 ? [0, 1, 0, 2][Math.floor(t * 7) % 4] : vpose);
+}
+function group(el, items, get, set) { const bs = items.map(([text, v]) => { const b = document.createElement("button"); b.textContent = text; b.onclick = () => { set(v); up(); }; el.append(b); return [b, v]; }); const up = () => bs.forEach(([b, v]) => b.setAttribute("aria-pressed", get() === v)); up(); }
+const cast = IDS.map(i => [NAMES[i], i]);
+group($("who"), cast, () => A.id, v => { A.id = v; B.id = IDS[(IDS.indexOf(v) + 2) % 4]; });
+group($("pick"), cast, () => vid, v => { vid = v; broke = -1; });
+group($("pose"), POSES, () => vpose, v => vpose = v);
+const style = o => () => { oldStyle = o; $("newB").setAttribute("aria-pressed", !o); $("oldB").setAttribute("aria-pressed", o); };
+$("newB").onclick = style(false); $("oldB").onclick = style(true);
+$("quadBtn").onclick = () => me.quad(cleared(A, B, foe));
+$("castBtn").onclick = () => special(A, B, foe); $("hitBtn").onclick = () => special(B, A, me); $("koBtn").onclick = () => ko(B);
+const setSpin = v => { spin = v; $("spin").setAttribute("aria-pressed", v); }; setSpin(spin);
+$("spin").onclick = () => setSpin(!spin); $("turn").oninput = e => { setSpin(false); ang = +e.target.value; }; $("brk").onclick = () => broke = 0;
+let last = performance.now(), n = 0, acc = 0;
+(function loop(now) {
+  const real = (now - last) / 1000; last = now; const dt = Math.min(.05, Math.max(0, real));
+  step(dt); scene(); view(dt);
+  acc += real; if (++n && acc >= 1) { $("fps").textContent = `這個網頁樣品目前 ${Math.round(n / acc)} fps（不代表正式遊戲的速度）`; n = acc = 0; }
+  requestAnimationFrame(loop);
+})(last);
+}
+</script></body></html>
