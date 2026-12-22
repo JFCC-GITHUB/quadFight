@@ -3,7 +3,7 @@ name: Release builds
 # Two ways to publish a GitHub Release with Windows / macOS / Linux / Web archives:
 #  1. Push a tag like v1.0.0.
 #  2. Merge to main a change to RELEASE_NOTES.md (or to this file): the version is read from the first line of
-#     RELEASE_NOTES.md ("# QuadFight v1.1.0 ..."). If that tag does not exist yet, the archives are built and the
+#     RELEASE_NOTES.md ("# QuadFight v1.2.0 ..."). If that tag does not exist yet, the archives are built and the
 #     release (and its tag, on the merged commit) is created. If the tag already exists, nothing happens.
 # "Run workflow" (workflow_dispatch) builds the archives as a dry run and uploads them as workflow
 # artifacts only: no release is created.

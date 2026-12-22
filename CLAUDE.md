@@ -143,7 +143,7 @@ plays one instead of the chosen style (used by TOURNAMENT fights, `game.gd`).
   `.github/workflows/release.yml`: exports all four, packs `QuadFight-<tag>-{windows-x64,macos-universal,web}.zip` +
   `linux-x86_64.tar.gz` (each with the legal docs + `licenses/`), writes `SHA256SUMS.txt` and publishes a GitHub Release whose body is
   `RELEASE_NOTES.md` + `RELEASE_NOTES.zh-TW.md`. "Run workflow" without a tag is a dry run (artifacts only).
-- To release: update `CHANGELOG*`, `RELEASE_NOTES*` (version, date, downloads) and `PRIVACY*` date, then merge: the workflow creates the tag and the release itself (no tag push needed).
+- To release: update `CHANGELOG*`, `RELEASE_NOTES*` (version, date, downloads) and `PRIVACY*` date, the versions in `export_presets.cfg` (Windows and macOS), `THIRD_PARTY_NOTICES*` review record, then merge: the workflow creates the tag and the release itself (no tag push needed).
 - Every user-facing document exists in English and Traditional Chinese (`X.md` + `X.zh-TW.md`, language switcher on the first line, 🇹🇼 in the
   title, "Made in Taiwan 🇹🇼 · 台灣製作 🇹🇼" footer; keep the official PolyForm `LICENSE` text unchanged). Update both when one changes.
 - Legal: PolyForm Noncommercial 1.0.0 (since v1.0.1; v1.0.0 was MIT) + `THIRD_PARTY_NOTICES*` (Godot texts in `licenses/godot/`), `PRIVACY*` (no network code, local data only: re-check if that changes),

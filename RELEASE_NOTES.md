@@ -1,22 +1,27 @@
-# QuadFight v1.1.0 – Release Notes 🇹🇼
+# QuadFight v1.2.0 – Release Notes 🇹🇼
 
 **English** · [繁體中文](RELEASE_NOTES.zh-TW.md)
 
-_Released 2026-12-02 · adds offline play and a SUPER EASY tournament_
+_Released 2026-12-22 · a new look: dojo, fighters, blocks and effects_
 
-## What's new in v1.1.0
-- **Works offline (web build).** Open the live link once with a connection and the game is cached: afterwards it starts with no network. On iPhone / iPad use
-  Safari → Share → **Add to Home Screen**; on desktop use the browser's **Install** button. Updates arrive on the launch after a new version is published.
-- **SUPER EASY tournament** (CPU Lv 1–5), and CPU Lv 1 is easier. The saved tournament difficulty resets to NORMAL once.
-- Licence: PolyForm Noncommercial 1.0.0 (since v1.0.1; v1.0.0 was MIT and stays available under MIT).
+## What's new in v1.2.0
+- **A whole new look.** The game now plays in a pixel-art dojo: wooden and stone panels, a hanging title sign, new icons, and three backgrounds
+  (Night, Dusk, Day).
+- **New fighters.** All 12 fighters, and the dark copy you meet at the end of a tournament, are full figures standing beside the boards.
+- **They act.** Fighters walk in, push out their attacks and flinch when hit; the winner spins round and the loser breaks apart.
+  The result card therefore appears about a second later than before.
+- **New blocks.** Solid blocks with a different carved mark on every kind, so they can be told apart without colour. Cleared lines fly apart in slices.
+- **All 12 special attacks** have new effects.
+- **SPEED TEST** (title screen → OPTIONS → COLORS) measures how smoothly the game runs on your device.
+- Your settings and records are kept. The old Candy colours become Dojo; the old backgrounds change to the matching new one.
 
 QuadFight is a free, non-commercial falling-block puzzle game with a CPU that plays like a person, 12 fighters with
 special attacks, and local 2-player versus. Downloads cover **Windows, macOS, Linux and the Web**.
 
 ## Highlights
-- **Now on four platforms:** Windows 10/11 (x64), macOS 11+ (universal: Apple Silicon + Intel), Linux (x86-64) and the Web (also on iOS Safari). New app icon.
+- **Now on four platforms:** Windows 10/11 (x64), macOS 11+ (universal: Apple Silicon + Intel), Linux (x86-64) and the Web (also on iOS Safari).
 - **VS CPU, Lv 1–20:** an opponent that only presses keys, with input lag, thinking time, key repeat, hold (from Lv 4), one-piece lookahead (from Lv 11) and believable mistakes.
-- **12 fighters, each with a special attack** that you charge by clearing lines in the right sizes (heroes and animals, pixel-art portraits and effects, a theme song each).
+- **12 fighters, each with a special attack** that you charge by clearing lines in the right sizes (heroes and animals, pixel-art figures and effects, a theme song each).
 - **LADDER, TOURNAMENT and PRACTICE:** climb one opponent at a time; fight 5 opponents and a "dark" copy of yourself as the boss, with continues and a car-smashing bonus stage; or practise without being recorded.
 - **2 PLAYERS:** local versus on one computer (keyboard / two gamepads) or on a tablet (two sets of touch buttons).
 - **Skill estimate:** your speed, stacking and reaction are mapped to a CPU level and shown after fights and games.
@@ -28,16 +33,16 @@ special attacks, and local 2-player versus. Downloads cover **Windows, macOS, Li
 ## Downloads
 | Platform | File |
 |---|---|
-| Windows 10/11 x64 | `QuadFight-v1.1.0-windows-x64.zip` |
-| macOS 11+ (universal) | `QuadFight-v1.1.0-macos-universal.zip` |
-| Linux x86-64 | `QuadFight-v1.1.0-linux-x86_64.tar.gz` |
-| Web | `QuadFight-v1.1.0-web.zip` · live: <https://jfcc-github.github.io/quadFight/> |
+| Windows 10/11 x64 | `QuadFight-v1.2.0-windows-x64.zip` |
+| macOS 11+ (universal) | `QuadFight-v1.2.0-macos-universal.zip` |
+| Linux x86-64 | `QuadFight-v1.2.0-linux-x86_64.tar.gz` |
+| Web | `QuadFight-v1.2.0-web.zip` · live: <https://jfcc-github.github.io/quadFight/> |
 | Checksums | `SHA256SUMS.txt` |
 
 ## Installing the unsigned builds
 - **Windows:** SmartScreen → **More info** → **Run anyway**.
 - **macOS:** right-click the app → **Open**; if it says "damaged", run `xattr -dr com.apple.quarantine /Applications/QuadFight.app`.
-- **Linux:** `tar xzf QuadFight-v1.1.0-linux-x86_64.tar.gz && ./QuadFight.x86_64` (`chmod +x` if needed).
+- **Linux:** `tar xzf QuadFight-v1.2.0-linux-x86_64.tar.gz && ./QuadFight.x86_64` (`chmod +x` if needed).
 - Verify downloads with `sha256sum -c SHA256SUMS.txt` (macOS: `shasum -a 256 -c`).
 
 ## Known limitations

@@ -4,7 +4,7 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] – 2026-12-22
 ### Changed
 - **New block art:** solid blocks seen slightly from above, with a different carved mark on every kind. Cleared lines fly apart in slices.
 - **New fighters:** all 12 (and their dark copies) are now full figures in the same stacked pixel style, standing beside the boards.
@@ -16,6 +16,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ### Added
 - **SPEED TEST** (title screen → OPTIONS → COLORS): 10 seconds of the heaviest VS screen, then the measured fps.
+
+### Fixed
+- Long fighter names in the versus intro were cut off.
+- The macOS app reported version 1.0.1.
 
 ## [1.1.0] – 2026-12-02
 ### Added

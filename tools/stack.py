@@ -1,4 +1,5 @@
-"""Sprite-stack models baked to flat atlases: numpy version of html5Ninja's stack_lab (StackModel.gd + bake.gd).
+"""Sprite-stack models baked to flat atlases: numpy version of html5Ninja's stack_lab (StackModel.gd + bake.gd),
+technique after RayFernando1337/sprite-stack-kit (MIT; no code copied).
 A model is a grid of palette indices [z][y][x] (0 = empty), +y = front; bake() turns it and looks at it from 40 degrees above.
 """
 import math

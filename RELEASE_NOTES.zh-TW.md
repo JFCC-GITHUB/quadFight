@@ -1,22 +1,25 @@
-# QuadFight v1.1.0 – 發行說明 🇹🇼
+# QuadFight v1.2.0 – 發行說明 🇹🇼
 
 [English](RELEASE_NOTES.md) · **繁體中文**
 
-_發行日期：2026-12-02 · 新增離線遊玩與超簡單錦標賽_
+_發行日期：2026-12-22 · 全新外觀：道場、角色、方塊與特效_
 
-## v1.1.0 新內容
-- **可離線遊玩（網頁版）。** 有網路時打開線上連結一次，遊戲就會被快取，之後沒有網路也能啟動。iPhone／iPad 請用 Safari →
-  分享 →「**加入主畫面**」；桌面瀏覽器請按「**安裝**」。新版發布後，下一次開啟就會換成新版。
-- **錦標賽新增 SUPER EASY（超簡單）難度**（CPU Lv 1–5），CPU Lv 1 也變得更簡單。已儲存的錦標賽難度會重設為 NORMAL 一次。
-- 授權：PolyForm Noncommercial 1.0.0（自 v1.0.1 起；v1.0.0 為 MIT，仍可依 MIT 使用）。
+## v1.2.0 新內容
+- **全新外觀。** 遊戲搬進像素風的道場：木造與石板面板、懸掛的標題招牌、新圖示，以及三種背景（Night 夜晚、Dusk 黃昏、Day 白天）。
+- **全新角色。** 12 位角色，以及錦標賽最後的「黑暗版」自己，都改成站在盤面兩側的全身角色。
+- **角色會動了。** 走路進場、出招、受擊後仰；獲勝轉一圈，落敗時切片散開。因此結果卡會比以前晚約一秒出現。
+- **全新方塊。** 立體方塊，每種都有不同刻紋，不靠顏色也能分辨；消行時方塊切片飛散。
+- **12 組絕招**全部換上新特效。
+- **SPEED TEST**（標題畫面 → OPTIONS → COLORS）：測量遊戲在你的裝置上跑得多順。
+- 設定與紀錄都會保留。原本的 Candy 配色變成 Dojo，原本的背景會換成對應的新背景。
 
 QuadFight 是免費、非營利的落塊益智遊戲：電腦對手像真人一樣遊玩、12 位角色各有絕招，並支援本機雙人對戰。
 下載涵蓋 **Windows、macOS、Linux 與網頁**。
 
 ## 重點
-- **四個平台：** Windows 10/11（x64）、macOS 11 以上（Universal：Apple 晶片＋Intel）、Linux（x86-64）與網頁版（含 iOS Safari）。全新應用程式圖示。
+- **四個平台：** Windows 10/11（x64）、macOS 11 以上（Universal：Apple 晶片＋Intel）、Linux（x86-64）與網頁版（含 iOS Safari）。
 - **VS CPU，Lv 1–20：** 電腦只靠「按鍵」操作，有輸入延遲、思考時間、按鍵連發、暫存（Lv 4 起）、預看下一塊（Lv 11 起）與擬真的失誤。
-- **12 位角色各有絕招：** 以正確的消行組合累積能量發動（英雄與動物角色，像素風肖像與特效，每人一首主題曲）。
+- **12 位角色各有絕招：** 以正確的消行組合累積能量發動（英雄與動物角色，像素風全身角色與特效，每人一首主題曲）。
 - **LADDER、TOURNAMENT、PRACTICE：** 天梯逐一挑戰對手；錦標賽連打 5 位對手，最後面對你自己的「黑暗版」魔王，有續關與打車獎勵關；也可無紀錄練習。
 - **2 PLAYERS：** 同一台電腦（鍵盤／兩支手把）或平板（兩組觸控按鈕）的本機雙人對戰。
 - **實力估計：** 依你的速度、堆疊與反應換算成 CPU 等級，於對戰與遊戲結束後顯示。
@@ -28,16 +31,16 @@ QuadFight 是免費、非營利的落塊益智遊戲：電腦對手像真人一�
 ## 下載
 | 平台 | 檔案 |
 |---|---|
-| Windows 10/11 x64 | `QuadFight-v1.1.0-windows-x64.zip` |
-| macOS 11 以上（Universal） | `QuadFight-v1.1.0-macos-universal.zip` |
-| Linux x86-64 | `QuadFight-v1.1.0-linux-x86_64.tar.gz` |
-| 網頁版 | `QuadFight-v1.1.0-web.zip` · 線上：<https://jfcc-github.github.io/quadFight/> |
+| Windows 10/11 x64 | `QuadFight-v1.2.0-windows-x64.zip` |
+| macOS 11 以上（Universal） | `QuadFight-v1.2.0-macos-universal.zip` |
+| Linux x86-64 | `QuadFight-v1.2.0-linux-x86_64.tar.gz` |
+| 網頁版 | `QuadFight-v1.2.0-web.zip` · 線上：<https://jfcc-github.github.io/quadFight/> |
 | 校驗碼 | `SHA256SUMS.txt` |
 
 ## 安裝未簽章的版本
 - **Windows：** SmartScreen → **其他資訊** → **仍要執行**。
 - **macOS：** 對 App 按右鍵 →「打開」；若顯示「已損毀」，執行 `xattr -dr com.apple.quarantine /Applications/QuadFight.app`。
-- **Linux：** `tar xzf QuadFight-v1.1.0-linux-x86_64.tar.gz && ./QuadFight.x86_64`（必要時先 `chmod +x`）。
+- **Linux：** `tar xzf QuadFight-v1.2.0-linux-x86_64.tar.gz && ./QuadFight.x86_64`（必要時先 `chmod +x`）。
 - 以 `sha256sum -c SHA256SUMS.txt` 驗證下載檔（macOS：`shasum -a 256 -c`）。
 
 ## 已知限制
