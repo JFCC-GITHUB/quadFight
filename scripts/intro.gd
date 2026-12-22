@@ -35,6 +35,7 @@ func _build() -> void:
 	add_child(left_pic)
 	if champion:
 		left_pic.size = Vector2(384, 384)
+		left_pic.win()
 		left_pic.position = Vector2(70, 90) if land else Vector2(78, 170)
 		var x := 540.0 if land else 110.0
 		var y := 330.0 if land else 716.0
@@ -47,6 +48,8 @@ func _build() -> void:
 	right_pic.face_left = true
 	right_pic.size = Vector2(PIC, PIC)
 	add_child(right_pic)
+	for p in [left_pic, right_pic]:
+		p.walk_in(maxf(0.01, 0.5 - time))
 	_place()
 
 

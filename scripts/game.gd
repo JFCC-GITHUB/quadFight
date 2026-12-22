@@ -27,6 +27,7 @@ const PAUSE_RECT := Rect2(16, 24, 56, 56)
 const LOCK_DELAY := 0.5
 const MAX_LOCK_RESETS := 15
 const CLEAR_TIME := 0.38
+const END_PAUSE := 1.1     # the winner turns and the loser breaks apart before the result card covers them
 const BREAK_TIME := 0.9
 const SLICES := 6         # slices drawn per cleared block (a quad = 240 small quads)
 const VS_MAX_GRAVITY_LEVEL := 7
@@ -153,6 +154,7 @@ func _ready() -> void:
 		cpu.aim = Settings.cpu_special == 2
 		cpu.want = _cpu_want()
 		cpu.on_special = _on_cpu_special
+		cpu.on_hit = func(_n): cpu_portrait.act(Portrait.HIT, 0.35)
 		player_portrait = Portrait.new()
 		player_portrait.set_char(char_id)
 		add_child(player_portrait)
@@ -164,6 +166,8 @@ func _ready() -> void:
 		fx_layer.size = size
 		add_child(fx_layer)
 		_place_nodes()
+		player_portrait.walk_in(0.9, 130.0 * view_scale)
+		cpu_portrait.walk_in(0.9, 130.0)
 	_spawn()
 	# each tournament opponent has its own theme; the dark boss plays yours, slower and lower
 	var theme := Characters.base(cpu_char) if vs and mode == "tournament" else ""
@@ -765,6 +769,7 @@ func _attack_power(n: int, combo_count: int) -> int:
 
 ## Attack power first cancels the sender's own pending garbage; the rest hits the opponent.
 func _send_attack(power: int, from_player: bool, rows: Array) -> void:
+	(player_portrait if from_player else cpu_portrait).act(Portrait.CAST, 0.25)
 	var cancelled := 0
 	if from_player:
 		cancelled = mini(incoming, power)
@@ -812,10 +817,9 @@ func _cpu_want() -> Dictionary:
 func _fire_special(from_player: bool) -> void:
 	var id := char_id if from_player else cpu_char
 	var d := Characters.def(id)
-	if from_player:
-		_play_fx(Characters.fx_cast(id), Rect2(-6, 494, 136, 136), 14.0)
-	else:
-		fx_layer.play(Characters.fx_cast(id), cpu_portrait_rect.grow(14.0), 14.0)
+	var who := player_portrait if from_player else cpu_portrait
+	who.act(Portrait.CAST, 0.8)
+	fx_layer.play(Characters.fx_cast(id), who.fx_rect(), 15.0)
 	_popup(d["skill"] + "!", Color(d["color"]))
 	special_flash = 1.0
 	Sfx.play("levelup")
@@ -830,7 +834,8 @@ func _fire_special(from_player: bool) -> void:
 func _on_cpu_special(id: String) -> void:
 	var w := cpu_cell * COLS * 1.33   # the hit sprite is drawn over the mini board, ground line at its bottom
 	var bottom := cpu_rect.position.y + 40.0 + cpu_cell * ROWS
-	fx_layer.play(Characters.fx_hit(id), Rect2(cpu_rect.get_center().x - w * 0.5, bottom - w * 0.875, w, w), 12.0)
+	fx_layer.play(Characters.fx_hit(id), Rect2(cpu_rect.get_center().x - w * 0.5, bottom - w * 0.875, w, w), 18.0)
+	cpu_portrait.act(Portrait.HIT, 0.5)
 	_shake(0.2, 3.0)
 	Sfx.play("hit")
 
@@ -855,7 +860,8 @@ func _apply_specials() -> bool:
 		return true
 	for sid in special_in:
 		var ok := Characters.apply(sid, board)  # first: the lightning picks its side here
-		_play_fx(Characters.fx_hit(sid), Rect2(BOARD_POS.x, BOARD_POS.y + ROWS * CELL - 262.0, 300, 300), 12.0)
+		_play_fx(Characters.fx_hit(sid), Rect2(BOARD_POS.x, BOARD_POS.y + ROWS * CELL - 262.0, 300, 300), 18.0)
+		player_portrait.act(Portrait.HIT, 0.5)
 		if not ok:
 			special_in.clear()
 			_game_over()
@@ -885,6 +891,7 @@ func _apply_incoming() -> bool:
 			return false
 		board[top - 1][x] = GARBAGE
 		fall_fx[Vector2i(x, top - 1)] = {"t": 0.4, "dur": 0.4}
+	player_portrait.act(Portrait.HIT, 0.35)
 	Sfx.play("hit")
 	_shake(0.25, 5.0)
 	_popup("-%d" % n, Color("ff4d6d"))
@@ -904,7 +911,13 @@ func _vs_end(won: bool) -> void:
 	last_fight.merge(st)
 	if mode == "tournament":
 		main.run["log"].append(last_fight)
-	over_at = time
+	(player_portrait if won else cpu_portrait).win()
+	(cpu_portrait if won else player_portrait).ko()
+	over_at = time + END_PAUSE
+	create_tween().tween_callback(_show_end.bind(won)).set_delay(END_PAUSE)
+
+
+func _show_end(won: bool) -> void:
 	if mode == "tournament" and not won and main.run.get("credits", 0) > 0:
 		_continue_prompt()
 		return

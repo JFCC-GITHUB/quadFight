@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bakes the 12 fighters (stack_models.py) and their dark copies: 48 angles x 5 poses seen from 40 degrees above.
 
-Writes assets/chars/<id>.png, <id>_dark.png and stacks.json (frame sizes, read by scripts/characters.gd).
+Writes assets/chars/<id>.png, <id>_dark.png, their _slices.png (for the knock-out) and stacks.json (frame and slice sizes, read by scripts/characters.gd).
 Run: python3 tools/gen_fighters.py   (contact sheet -> $SHEET_DIR/fighters_sheet.png)
 """
 import json
@@ -44,6 +44,8 @@ def main():
                 for m in poses:
                     m.pal = dark_colors(m)
             im, meta[cid] = atlas(poses)
+            meta[cid].update(w=poses[0].w, l=poses[0].l, h=poses[0].h)
+            poses[0].slices().save(os.path.join(OUT, cid + suffix + "_slices.png"), optimize=True)
             im.save(os.path.join(OUT, cid + suffix + ".png"), optimize=True)
             w, h = meta[cid]["fw"], meta[cid]["fh"]
             f = im.crop((43 * w, 0, 44 * w, h)).resize((w * 4, h * 4), Image.NEAREST)

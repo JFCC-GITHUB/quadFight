@@ -8,6 +8,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 ### Changed
 - **New block art:** solid blocks seen slightly from above, with a different carved mark on every kind. Cleared lines fly apart in slices.
 - **New fighters:** all 12 (and their dark copies) are now full figures in the same stacked pixel style, standing beside the boards.
+- **Fighters act:** they walk in, push out attacks, flinch when hit; the winner spins round and the loser breaks apart before the result card.
+- **All 12 special-attack effects** are redrawn in the same style.
 - The Candy theme is replaced by **Dojo** (the new default); Neon, Pastel and Colorblind keep their colours.
 
 ### Added

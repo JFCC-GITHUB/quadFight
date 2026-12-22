@@ -53,9 +53,9 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   random garbage blocks, cancelling of own incoming, garbage = board value 7 / 8th theme colour, CPU mini board,
   result overlay). Gravity is capped (level 7) in VS. Win/loss record per level lives in `Settings`.
 - VS characters: `characters.gd` (12 fighters, HEROES + BEASTS pages: recipe of line-clear sizes that add up in any order, special-attack board
-  operations shared by player and CPU), `char_select.gd` (after the level picker), `portrait.gd` (a fighter standing in a box: one frame of its atlas) / `fx_layer.gd` (8-frame strip animations), both
+  operations shared by player and CPU), `char_select.gd` (after the level picker), `portrait.gd` (a fighter standing in a box: one frame of its atlas) / `fx_layer.gd` (strip animations, square frames), both
   nearest-filtered. Fighters are voxel models in `tools/stack_models.py`, baked by `tools/gen_fighters.py` (48 angles x 5 poses: stand, walk1,
-  walk2, cast, hit; only "stand" is shown until phase 3) into `assets/chars/<id>.png` + `stacks.json`; `Characters.atlas(id)` loads one on demand and `tools/gen_fx.py` (`assets/fx/<char>_<cast|hit>.png`); re-run them and `godot --headless --import`.
+  walk2, cast, hit; actions = `Portrait.act / walk_in / win / ko`) into `assets/chars/<id>.png` + `stacks.json`; `Characters.atlas(id)` loads one on demand and `tools/gen_fx.py` (`assets/fx/<char>_<cast|hit>.png`); re-run them and `godot --headless --import`.
 - VS modes: LADDER (one opponent, `Main.run` level +1 per win) and TOURNAMENT (5 random other fighters, `Main.TOUR_FIGHTS`, one level
   harder each, lose once = out). `Main.start_run` / `next_fight` / `show_match` drive both; `vs_select.gd` (level stepper,
   CPU special setting: NEVER / NORMAL / AIM), `char_select.gd` (two pages of 6; step 0 you, step 1 opponent or RANDOM), `intro.gd` (versus
@@ -111,7 +111,8 @@ Test page for the sprite-stack redesign (look of html5Ninja's `/lab/`): a separa
 ## Art redesign (owner approved 2026-12-22; one PR per phase)
 1. Blocks, line-clear slices, speed test (done). `Style.draw_block(..., lid)` draws the lit top only when the cell above is empty.
 2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards (done; the owner found phase 1 fast enough on iPhone).
-3. Fighter actions (walk in, cast, hit, win spin, break apart) and the special-attack effects.
+3. Fighter actions (walk in, cast, hit, win spin, break apart) and the special-attack effects, built from voxel props in `tools/gen_fx.py` (done).
+   The result card waits `END_PAUSE` so the knock-out is seen.
 4. Backgrounds, panels, buttons, title, icons (the app icon still uses the glossy `make_block`) in a stone-and-wood dojo look.
 Speed test: `scripts/bench.gd`, opened from the title screen's OPTIONS -> COLORS.
 

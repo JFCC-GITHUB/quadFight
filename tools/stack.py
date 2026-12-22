@@ -32,6 +32,17 @@ class Model:
                 if 0 <= i < self.w and 0 <= k < self.l:
                     self.c[max(z0, 0):max(z1 + 1, 0), k, i] = c
 
+    def ball(self, cx, cy, cz, rx, ry, rz, c):
+        z, y, x = np.mgrid[0:self.h, 0:self.l, 0:self.w]
+        self.c[((x - self.w // 2 - cx) / rx) ** 2 + ((y - self.l // 2 - cy) / ry) ** 2 + ((z - cz) / rz) ** 2 <= 1] = c
+
+    def slices(self):
+        """Unrotated slices side by side, for the "flies apart" effect."""
+        out = np.zeros((self.h, self.l, self.w, 4), np.uint8)
+        out[..., :3] = self.pal[self.c]
+        out[..., 3] = (self.c > 0) * 255
+        return Image.fromarray(np.concatenate(list(out), axis=1))
+
     def frame(self, theta):
         """One rotation as an RGBA array, plus the anchor (the ground point under the model)."""
         s, cz = math.sin(ELEV), math.cos(ELEV)
