@@ -7,6 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 ## [Unreleased]
 ### Changed
 - **New block art:** solid blocks seen slightly from above, with a different carved mark on every kind. Cleared lines fly apart in slices.
+- **New fighters:** all 12 (and their dark copies) are now full figures in the same stacked pixel style, standing beside the boards.
 - The Candy theme is replaced by **Dojo** (the new default); Neon, Pastel and Colorblind keep their colours.
 
 ### Added

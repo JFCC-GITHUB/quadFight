@@ -158,7 +158,7 @@ func _ready() -> void:
 		add_child(player_portrait)
 		cpu_portrait = Portrait.new()
 		cpu_portrait.set_char(cpu_char)
-		cpu_portrait.flip_h = true  # the busts face right: the opponent on the right looks at the board
+		cpu_portrait.face_left = true
 		add_child(cpu_portrait)
 		fx_layer = FxLayer.new()
 		fx_layer.size = size
@@ -205,11 +205,11 @@ func _layout() -> void:
 	elif touch_on:          # top right, above the buttons
 		cpu_cell = 10.0
 		cpu_pad = 10.0
-		cpu_portrait_rect = Rect2(858, 16, 88, 88)
+		cpu_portrait_rect = Rect2(854, 12, 96, 96)
 	else:                   # no buttons: a big panel on the right
 		cpu_cell = 16.0
 		cpu_pad = 10.0
-		cpu_portrait_rect = Rect2(790, 424, 80, 80)
+		cpu_portrait_rect = Rect2(784, 408, 96, 96)
 	var cw := cpu_cell * COLS + cpu_pad * 2.0
 	var cx := 428.0 if not landscape else (724.0 if touch_on else 742.0)
 	cpu_rect = Rect2(cx, 316.0 if not landscape else 12.0, cw, 40.0 + cpu_cell * ROWS + 44.0)
@@ -227,7 +227,7 @@ func _to_screen(r: Rect2) -> Rect2:
 func _place_nodes() -> void:
 	if not vs:
 		return
-	var pr := _to_screen(Rect2(14, 428, 96, 96))
+	var pr := _to_screen(Rect2(LEFT_X, 500, COL_W, 120))
 	player_portrait.position = pr.position
 	player_portrait.size = pr.size
 	cpu_portrait.position = cpu_portrait_rect.position
@@ -813,7 +813,7 @@ func _fire_special(from_player: bool) -> void:
 	var id := char_id if from_player else cpu_char
 	var d := Characters.def(id)
 	if from_player:
-		_play_fx(Characters.fx_cast(id), Rect2(-6, 410, 124, 124), 14.0)
+		_play_fx(Characters.fx_cast(id), Rect2(-6, 494, 136, 136), 14.0)
 	else:
 		fx_layer.play(Characters.fx_cast(id), cpu_portrait_rect.grow(14.0), 14.0)
 	_popup(d["skill"] + "!", Color(d["color"]))
@@ -1293,15 +1293,14 @@ func _draw_side_panels() -> void:
 		_draw_fighters()
 
 
-## Fighter cards: portrait, special-attack name and a gauge of the recipe's clears.
+## Under the player's fighter (it stands beside the board): its name, special-attack name and a gauge of the recipe's clears.
 func _draw_fighters() -> void:
 	var d := Characters.def(char_id)
 	var col := Color(d["color"])
 	var flash := special_flash * (0.5 + 0.5 * sin(time * 30.0))
-	var r := Rect2(LEFT_X, 418, COL_W, 188)
-	draw_style_box(Style.panel_box(Style.PANEL, 16, col.lerp(Color.WHITE, flash), Color(col, 0.25 + 0.5 * flash), 14), r)
-	Style.text(self, Style.FONT_BOLD, Vector2(r.position.x, 548), d["name"], 15, col, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
-	Style.text(self, Style.caption_font(), Vector2(r.position.x, 566), d["skill"], 11, Style.MUTED, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	var r := Rect2(LEFT_X, 500, COL_W, 200)
+	Style.text(self, Style.FONT_BOLD, Vector2(r.position.x, 640), d["name"], 16, col.lerp(Color.WHITE, flash), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 6)
+	Style.text(self, Style.caption_font(), Vector2(r.position.x, 658), d["skill"], 11, Style.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 4)
 	var used := {}
 	var pips := Characters.pips(char_id)
 	var x0 := r.position.x + (r.size.x - (pips.size() * 28.0 - 4.0)) * 0.5
@@ -1309,7 +1308,7 @@ func _draw_fighters() -> void:
 		var n: int = pips[i]
 		var got: bool = have.get(n, 0) > used.get(n, 0)
 		used[n] = used.get(n, 0) + 1
-		var pr := Rect2(x0 + i * 28.0, 576, 24, 24)
+		var pr := Rect2(x0 + i * 28.0, 668, 24, 24)
 		draw_style_box(Style.panel_box(col if got else Color(0.12, 0.1, 0.25), 6, col.lightened(0.4) if got else Color(col, 0.35)), pr)
 		Style.text(self, Style.FONT_BOLD, pr.position + Vector2(0, 18), str(n), 16,
 			Color(0.06, 0.04, 0.14) if got else Color(col, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 24)

@@ -53,21 +53,18 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   random garbage blocks, cancelling of own incoming, garbage = board value 7 / 8th theme colour, CPU mini board,
   result overlay). Gravity is capped (level 7) in VS. Win/loss record per level lives in `Settings`.
 - VS characters: `characters.gd` (12 fighters, HEROES + BEASTS pages: recipe of line-clear sizes that add up in any order, special-attack board
-  operations shared by player and CPU), `char_select.gd` (after the level picker), `portrait.gd` / `fx_layer.gd`
-  (nearest-filtered pixel art + 8-frame strip animations). Art comes from `tools/gen_fighters.py` (64px pixel busts in 3/4 view facing right, built with
-  `tools/pix3.py`: contour-following shading, hue-shifted ramps, selective outlines, jagged fur bands, typed face stamps; 8x nearest) and `tools/gen_fx.py` (`assets/fx/<char>_<cast|hit>.png`); re-run them and `godot --headless --import`.
+  operations shared by player and CPU), `char_select.gd` (after the level picker), `portrait.gd` (a fighter standing in a box: one frame of its atlas) / `fx_layer.gd` (8-frame strip animations), both
+  nearest-filtered. Fighters are voxel models in `tools/stack_models.py`, baked by `tools/gen_fighters.py` (48 angles x 5 poses: stand, walk1,
+  walk2, cast, hit; only "stand" is shown until phase 3) into `assets/chars/<id>.png` + `stacks.json`; `Characters.atlas(id)` loads one on demand and `tools/gen_fx.py` (`assets/fx/<char>_<cast|hit>.png`); re-run them and `godot --headless --import`.
 - VS modes: LADDER (one opponent, `Main.run` level +1 per win) and TOURNAMENT (5 random other fighters, `Main.TOUR_FIGHTS`, one level
   harder each, lose once = out). `Main.start_run` / `next_fight` / `show_match` drive both; `vs_select.gd` (level stepper,
   CPU special setting: NEVER / NORMAL / AIM), `char_select.gd` (two pages of 6; step 0 you, step 1 opponent or RANDOM), `intro.gd` (versus
   intro between fights + champion screen). The tournament ends with a boss: a "dark" copy of your own fighter (id
-  `dark_<fighter>`, art `assets/chars/<fighter>_dark.png` from `dark_variant()` in gen_fighters.py, `Characters.base/def/
-  portrait` resolve it; it plays your theme slower/lower; same CPU level as the previous fight). CPU levels go to 20 (`CpuPlayer.MAX_LEVEL`); from level 11 it looks one piece
+  `dark_<fighter>`, art `assets/chars/<fighter>_dark.png` from `dark_colors()` in gen_fighters.py, `Characters.base/def/
+  atlas` resolve it; it plays your theme slower/lower; same CPU level as the previous fight). CPU levels go to 20 (`CpuPlayer.MAX_LEVEL`); from level 11 it looks one piece
   ahead; `aim` + `want` make it steer toward the clears its special needs (quad recipes stay rare).
-- Sprite stacking (idea from RayFernando1337/sprite-stack-kit, MIT; no code copied): `pix3.Cv` records every drawing step as a layer
-  (`flush()` / `layers`); `gen_fighters.py` `LAYERED` fighters also write `<id>_layers.png` (+ `_dark_layers.png`): layers side by side, 72 px cells,
-  art at (4, 4). `Characters.layers(id)` returns it; `Portrait._draw_stack` shifts each layer sideways by whole pixels in proportion to its depth
-  (slow sway + breathing), so every screen that shows the fighter animates. Only IRONPAW so far. The title logo and falling pieces are drawn as
-  piles of tinted copies (`title.gd` `LOGO_STACK` / `STACK`; the shift of a rotated piece's layers stays vertical).
+- The title logo and falling pieces are drawn as piles of tinted copies (`title.gd` `LOGO_STACK` / `STACK`; the shift of a rotated piece's
+  layers stays vertical).
 - PRACTICE mode (`mode == "practice"`): same flow as the ladder (level -> you -> opponent), one fight, not recorded; result card
   offers REMATCH / OPPONENT / MENU. The CPU uses hold from Lv 4 (`HOLD_FROM`) when the other piece scores clearly better.
   The VS level card shows the lifetime skill estimate. The summary screen has a landscape layout and shrinks rows to fit.
@@ -113,8 +110,7 @@ Test page for the sprite-stack redesign (look of html5Ninja's `/lab/`): a separa
 
 ## Art redesign (owner approved 2026-12-22; one PR per phase)
 1. Blocks, line-clear slices, speed test (done). `Style.draw_block(..., lid)` draws the lit top only when the cell above is empty.
-2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards; 48 angles, 40 degrees; load only the fighters in use.
-   Approved sample models: `tools/stack_models.py`. Starts only after the owner's iPhone speed test shows 55+ fps.
+2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards (done; the owner found phase 1 fast enough on iPhone).
 3. Fighter actions (walk in, cast, hit, win spin, break apart) and the special-attack effects.
 4. Backgrounds, panels, buttons, title, icons (the app icon still uses the glossy `make_block`) in a stone-and-wood dojo look.
 Speed test: `scripts/bench.gd`, opened from the title screen's OPTIONS -> COLORS.

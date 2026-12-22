@@ -10,7 +10,6 @@ const FxLayer := preload("res://scripts/fx_layer.gd")
 
 const CARD_W := 238.0
 const CARD_H := 150.0
-const HEAD := Rect2(0.1, 0.0, 0.78, 0.78)  # crop of the bust shown on a card
 const PER_PAGE := 6
 const PAGES := ["HEROES", "BEASTS"]
 
@@ -53,9 +52,8 @@ func _build() -> void:
 		b.pressed.connect(func(): _select(i))
 		add_child(b)
 		var p := Portrait.new()
-		p.crop = HEAD
-		p.position = r.position + Vector2(10, 19)
-		p.size = Vector2(112, 112)
+		p.position = r.position + Vector2(10, 14)
+		p.size = Vector2(112, 120)
 		p.set_char(Characters.LIST[i]["id"])
 		add_child(p)
 		cards.append(p)
