@@ -27,6 +27,8 @@ const PAUSE_RECT := Rect2(16, 24, 56, 56)
 const LOCK_DELAY := 0.5
 const MAX_LOCK_RESETS := 15
 const CLEAR_TIME := 0.38
+const BREAK_TIME := 0.9
+const SLICES := 6         # slices drawn per cleared block (a quad = 240 small quads)
 const VS_MAX_GRAVITY_LEVEL := 7
 const GARBAGE := 7
 
@@ -106,7 +108,7 @@ var clear_rows: Array = []
 var clear_timer := 0.0
 var pending_levelup := false
 var display_score := 0.0
-var particles: Array = []
+var broken: Array = []         # cleared blocks flying apart in slices: {k, at (bottom centre), t, r (one random number per slice)}
 var flashes: Array = []
 var trails: Array = []
 var popups: Array = []
@@ -459,11 +461,9 @@ func _update_effects(delta: float) -> void:
 	for t in trails:
 		t["t"] -= delta
 	trails = trails.filter(func(t): return t["t"] > 0.0)
-	for p in particles:
-		p["life"] -= delta
-		p["vel"].y += 900.0 * delta
-		p["pos"] += p["vel"] * delta
-	particles = particles.filter(func(p): return p["life"] > 0.0)
+	for b in broken:
+		b["t"] += delta
+	broken = broken.filter(func(b): return b["t"] < BREAK_TIME)
 	for pr in projectiles:
 		pr["t"] += delta
 	projectiles = projectiles.filter(func(pr): return pr["t"] < pr["dur"])
@@ -711,14 +711,8 @@ func _begin_clear(rows: Array) -> void:
 	level = new_level
 	for y in rows:
 		for x in COLS:
-			var center := BOARD_POS + Vector2(x + 0.5, y + 0.5) * CELL
-			for i in 2:
-				particles.append({
-					"pos": center + Vector2(randf_range(-8, 8), randf_range(-8, 8)),
-					"vel": Vector2(randf_range(-160, 160), randf_range(-320, -40)),
-					"life": randf_range(0.4, 0.8), "max": 0.8,
-					"color": Style.piece_color(board[y][x]), "size": randf_range(3, 7),
-				})
+			broken.append({"k": board[y][x], "at": BOARD_POS + Vector2(x + 0.5, y + 1.0) * CELL,
+				"t": -0.02 * absf(x - 4.5), "r": range(SLICES).map(func(_i): return randf())})
 	_popup(["", "SINGLE", "DOUBLE", "TRIPLE", "QUAD!"][n],
 		Color("ffd400") if n == 4 else Color.WHITE)
 	if vs:
@@ -1222,10 +1216,10 @@ func _draw() -> void:
 	_draw_side_panels()
 
 	# Everything on/over the board shakes together.
-	if shake_time > 0.0:
-		var m := shake_mag * shake_time / shake_dur
-		draw_set_transform_matrix(_view_xf(Vector2(randf_range(-m, m), randf_range(-m, m))))
-	_draw_board()
+	var m := shake_mag * shake_time / shake_dur
+	var xf := _view_xf(Vector2(randf_range(-m, m), randf_range(-m, m)))
+	draw_set_transform_matrix(xf)
+	_draw_board(xf)
 	draw_set_transform_matrix(_view_xf())
 	_draw_projectiles()
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -1335,7 +1329,7 @@ func _draw_cpu_panel() -> void:
 		for xx in COLS:
 			var v: int = cpu.board[yy][xx]
 			if v >= 0:
-				Style.draw_block(self, v, Rect2(o + Vector2(xx, yy) * cpu_cell, cell))
+				Style.draw_block(self, v, Rect2(o + Vector2(xx, yy) * cpu_cell, cell), 1.0, 1.0, yy == 0 or cpu.board[yy - 1][xx] < 0)
 	if cpu.alive and two_p:  # player 2 needs a ghost piece, the next piece and the hold slot like player 1
 		var g: Vector2i = cpu.pos
 		while not cpu._collides(cpu.kind, cpu.rot, g + Vector2i(0, 1)):
@@ -1347,10 +1341,12 @@ func _draw_cpu_panel() -> void:
 		_mini_piece(p2_side, "NEXT", cpu.queue[0] if not cpu.queue.is_empty() else -1)
 		_mini_piece(Rect2(p2_side.position + Vector2(0, p2_side.size.y + 8), p2_side.size), "HOLD", cpu.hold_kind)
 	if cpu.alive:
-		for c in Pieces.cells(cpu.kind, cpu.rot):
+		var cells := Pieces.cells(cpu.kind, cpu.rot)
+		for c in cells:
 			var q: Vector2i = cpu.pos + c
 			if q.y >= 0:
-				Style.draw_block(self, cpu.kind, Rect2(o + Vector2(q) * cpu_cell, cell))
+				Style.draw_block(self, cpu.kind, Rect2(o + Vector2(q) * cpu_cell, cell), 1.0, 1.0,
+					not cells.has(c + Vector2i.UP) and (q.y == 0 or cpu.board[q.y - 1][q.x] < 0))
 	else:
 		draw_rect(Rect2(o, Vector2(COLS, ROWS) * cpu_cell), Color(0, 0, 0, 0.55))
 		Style.text(self, Style.FONT_DISPLAY, o + Vector2(0, ROWS * cpu_cell * 0.5), "OUT", 22, Style.GOLD,
@@ -1386,7 +1382,7 @@ func _mini_piece(r: Rect2, title: String, k: int) -> void:
 	var s := 22.0
 	var o := r.get_center() + Vector2(0, 12) - (mx - mn + Vector2.ONE) * s * 0.5 - mn * s
 	for c in cells:
-		Style.draw_block(self, k, Rect2(o + Vector2(c) * s, Vector2(s, s)))
+		Style.draw_block(self, k, Rect2(o + Vector2(c) * s, Vector2(s, s)), 1.0, 1.0, not cells.has(c + Vector2i.UP))
 
 
 ## Computers have no on-screen buttons: show the keys instead (they follow Options -> KEYS).
@@ -1416,7 +1412,27 @@ func _hint_rows(r: Rect2, acts: Array, row_h: float) -> void:
 			x -= w + 6.0
 
 
-func _draw_board() -> void:
+## Cleared blocks come apart: every slice turns and flies its own way, seen from above like the fighters (40 degrees).
+func _draw_broken(xf: Transform2D) -> void:
+	for b in broken:
+		var at: Vector2 = b["at"]
+		var t: float = b["t"]
+		if t < 0.0:
+			Style.draw_block(self, b["k"], Rect2(at - Vector2(CELL * 0.5, CELL), Vector2(CELL, CELL)))
+			continue
+		for i in SLICES:
+			var r: float = b["r"][i]
+			if t > 0.35 + r * 0.55:
+				continue
+			var a := (r - 0.5) * 9.0 * t
+			var z := i * 17.0 / SLICES
+			var o := at + 2.0 * Vector2((r - 0.5) * 60.0 * t, 70.0 * t * t * r - z * (0.766 + 1.6 * t))
+			draw_set_transform_matrix(xf * Transform2D(Vector2(cos(a), 0.643 * sin(a)), Vector2(-sin(a), 0.643 * cos(a)), o))
+			Style.draw_slab(self, b["k"], Rect2(-13, -6, 26, 12))
+	draw_set_transform_matrix(xf)
+
+
+func _draw_board(xf: Transform2D) -> void:
 	var board_rect := Rect2(BOARD_POS, Vector2(COLS, ROWS) * CELL)
 	var danger := _danger() and state != State.OVER
 	var pulse := 0.5 + 0.5 * sin(time * 6.0)
@@ -1434,9 +1450,9 @@ func _draw_board() -> void:
 		for x in range(1, COLS):
 			draw_rect(Rect2(BOARD_POS + Vector2(x * CELL - 1, y * CELL - 1), Vector2(2, 2)), Color(1, 1, 1, 0.12))
 
-	var clear_progress := 1.0 - clear_timer / CLEAR_TIME
 	for y in ROWS:
-		var clearing: bool = clear_rows.has(y)
+		if clear_rows.has(y):  # already flying apart, see _draw_broken
+			continue
 		for x in COLS:
 			var v: int = board[y][x]
 			if v >= 0:
@@ -1444,12 +1460,7 @@ func _draw_board() -> void:
 				var fx = fall_fx.get(Vector2i(x, y))
 				if fx != null:
 					cr.position.y -= (y + 2.0) * CELL * (fx["t"] / fx["dur"])
-				Style.draw_block(self, v, cr, 1.0 - clear_progress if clearing else 1.0)
-		if clearing:
-			var flash := 0.5 + 0.5 * sin(clear_progress * TAU * 3.0)
-			var row_w := COLS * CELL * (1.0 - clear_progress * 0.7)
-			var rx := BOARD_POS.x + (COLS * CELL - row_w) * 0.5
-			draw_rect(Rect2(rx, BOARD_POS.y + y * CELL + 2, row_w, CELL - 4), Color(1, 1, 1, 0.35 + 0.5 * flash))
+				Style.draw_block(self, v, cr, 1.0, 1.0, y == 0 or board[y - 1][x] < 0 or clear_rows.has(y - 1))
 
 	# Hard-drop trails
 	for t in trails:
@@ -1471,26 +1482,20 @@ func _draw_board() -> void:
 				if gp.y + c.y >= 0:
 					Style.draw_ghost(self, kind, _cell_rect(gp.x + c.x, gp.y + c.y))
 		var off := _fall_offset()
-		for c in Pieces.cells(kind, rot):
-			if pos.y + c.y >= 0:
-				var r := _cell_rect(pos.x + c.x, pos.y + c.y)
+		var cells := Pieces.cells(kind, rot)
+		for c in cells:
+			var q: Vector2i = pos + c
+			if q.y >= 0:
+				var r := _cell_rect(q.x, q.y)
 				r.position.y += off
-				Style.draw_block(self, kind, r)
+				Style.draw_block(self, kind, r, 1.0, 1.0, not cells.has(c + Vector2i.UP) and (q.y == 0 or board[q.y - 1][q.x] < 0))
 
 	# Lock flash
 	for f in flashes:
 		var cell: Vector2i = f["c"]
-		var fs := StyleBoxFlat.new()
-		fs.bg_color = Color(1, 1, 1, 0.75 * f["t"] / 0.22)
-		fs.set_corner_radius_all(5)
-		draw_style_box(fs, _cell_rect(cell.x, cell.y).grow(-2))
+		draw_rect(_cell_rect(cell.x, cell.y).grow(-2), Color(1, 1, 1, 0.75 * f["t"] / 0.22))
 
-	# Particles
-	for p in particles:
-		var c: Color = p["color"]
-		c.a = clampf(p["life"] / p["max"], 0.0, 1.0)
-		var s: float = p["size"]
-		draw_rect(Rect2(p["pos"] - Vector2(s, s) * 0.5, Vector2(s, s)), c)
+	_draw_broken(xf)
 
 	# Popups
 	for i in popups.size():

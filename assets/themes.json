@@ -1,17 +1,17 @@
 {
  "themes": [
   {
-   "id": "candy",
-   "name": "Candy",
+   "id": "dojo",
+   "name": "Dojo",
    "colors": [
-    "ff6fae",
-    "3de8b5",
-    "ffc247",
-    "4db8ff",
-    "9a7bff",
-    "ff7a4d",
-    "b6e04a",
-    "8d94b3"
+    "d8443c",
+    "4fb4dc",
+    "6cb844",
+    "ee8428",
+    "4668c0",
+    "f2c230",
+    "a45cc8",
+    "7c8496"
    ]
   },
   {

@@ -55,7 +55,7 @@ const BTN_DANGER := [Color("c43d5e"), Color("6e1d33")]
 
 static var _label_font: FontVariation
 static var _data := {}
-static var _block_cache := {}
+static var _row_cache := {}  # theme id -> row in the block atlas
 static var _bg_cache := {}
 static var _color_cache := {}
 
@@ -93,18 +93,29 @@ static func theme_colors(theme_id: String) -> Array:
 				cols.append(Color(h))
 			_color_cache[theme_id] = cols
 			return cols
-	return theme_colors("candy")
+	return theme_colors(theme_list()[0]["id"])
 
 
 static func piece_color(kind: int) -> Color:
 	return theme_colors(Settings.theme)[kind]
 
 
+const BLOCKS := preload("res://assets/blocks/blocks.png")  # layout: see make_blocks() in tools/gen_assets.py
+
+
+## Part of the block atlas; x, y, w, h in art pixels (4 texels each) inside the cell of this theme and kind.
+static func _block_src(theme_id: String, kind: int, y: int, w: int, h: int) -> Rect2:
+	if _row_cache.is_empty():
+		for i in theme_list().size():
+			_row_cache[theme_list()[i]["id"]] = i
+	return Rect2(kind * 17 * 4, (_row_cache.get(theme_id, 0) * 34 + y) * 4, w * 4, h * 4)
+
+
 static func block_texture(theme_id: String, kind: int) -> Texture2D:
-	var key := "%s_%d" % [theme_id, kind]
-	if not _block_cache.has(key):
-		_block_cache[key] = load("res://assets/blocks/%s.png" % key)
-	return _block_cache[key]
+	var t := AtlasTexture.new()
+	t.atlas = BLOCKS
+	t.region = _block_src(theme_id, kind, 5, 15, 15)
+	return t
 
 
 static func bg_texture() -> Texture2D:
@@ -166,19 +177,26 @@ static func button_box(scheme: Array, pressed: bool, radius: int = 18) -> StyleB
 	return s
 
 
-static func draw_block(ci: CanvasItem, kind: int, rect: Rect2, alpha: float = 1.0, shade: float = 1.0) -> void:
-	ci.draw_texture_rect(block_texture(Settings.theme, kind), rect, false, Color(shade, shade, shade, alpha))
+## `lid`: also draw the lit top, which sticks out a third of a cell upwards (only when the cell above is empty).
+static func draw_block(ci: CanvasItem, kind: int, rect: Rect2, alpha: float = 1.0, shade: float = 1.0, lid: bool = false) -> void:
+	var src := _block_src(Settings.theme, kind, 5, 15, 15)
+	if rect.size.x < 15.0:
+		src = _block_src(Settings.theme, kind, 21, 5, 5)
+	elif lid:
+		src = _block_src(Settings.theme, kind, 0, 15, 20)
+		rect = Rect2(rect.position.x, rect.position.y - rect.size.y / 3.0, rect.size.x, rect.size.y * 4.0 / 3.0)
+	ci.draw_texture_rect_region(BLOCKS, rect, src, Color(shade, shade, shade, alpha))
+
+
+## One slice of a block, for the line-clear effect.
+static func draw_slab(ci: CanvasItem, kind: int, rect: Rect2) -> void:
+	ci.draw_texture_rect_region(BLOCKS, rect, _block_src(Settings.theme, kind, 27, 13, 6))
 
 
 static func draw_ghost(ci: CanvasItem, kind: int, rect: Rect2) -> void:
 	var c: Color = piece_color(kind)
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(c.r, c.g, c.b, 0.12)
-	s.set_corner_radius_all(5)
-	s.set_border_width_all(2)
-	s.border_color = Color(c.r, c.g, c.b, 0.55)
-	s.anti_aliasing = true
-	ci.draw_style_box(s, rect.grow(-2))
+	ci.draw_rect(rect.grow(-2), Color(c, 0.12))
+	ci.draw_rect(rect.grow(-3), Color(c, 0.6), false, 2.0)
 
 
 ## Draws a piece (rotation 0) centred on `center`.
@@ -191,7 +209,7 @@ static func draw_piece_centered(ci: CanvasItem, cells: Array, kind: int, center:
 		hi = Vector2(maxf(hi.x, c.x), maxf(hi.y, c.y))
 	var origin := center - (hi - lo + Vector2.ONE) * cell * 0.5 - lo * cell
 	for c in cells:
-		draw_block(ci, kind, Rect2(origin + Vector2(c) * cell, Vector2(cell, cell)), alpha)
+		draw_block(ci, kind, Rect2(origin + Vector2(c) * cell, Vector2(cell, cell)), alpha, 1.0, not cells.has(c + Vector2i.UP))
 
 
 static func text(ci: CanvasItem, font: Font, pos: Vector2, s: String, size: int,

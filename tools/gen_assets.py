@@ -11,6 +11,8 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import stack_models
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ASSETS = os.path.join(ROOT, "assets")
 FONT_DISPLAY = os.path.join(ASSETS, "fonts", "RussoOne-Regular.ttf")
@@ -19,8 +21,8 @@ FONT_DISPLAY = os.path.join(ASSETS, "fonts", "RussoOne-Regular.ttf")
 # Block colour themes, piece order: I O T S Z J L, then the neutral VS-mode garbage block.  Written to assets/themes.json,
 # which scripts/style.gd reads at runtime (this file is the single source of truth).
 THEMES = [
-    {"id": "candy", "name": "Candy",
-     "colors": ["ff6fae", "3de8b5", "ffc247", "4db8ff", "9a7bff", "ff7a4d", "b6e04a", "8d94b3"]},
+    {"id": "dojo", "name": "Dojo",   # the default (first)
+     "colors": ["d8443c", "4fb4dc", "6cb844", "ee8428", "4668c0", "f2c230", "a45cc8", "7c8496"]},
     {"id": "neon", "name": "Neon",
      "colors": ["ff3df2", "39ff88", "fff23d", "3dbcff", "ff5a3d", "a05bff", "3dffe8", "8a8fa8"]},
     {"id": "pastel", "name": "Pastel",
@@ -78,6 +80,7 @@ def vgradient(size, top, bottom, stops=None):
 # ------------------------------------------------------------------ blocks
 
 def make_block(hex_color, size=96, ss=4):
+    """Glossy block, now only on the app icon."""
     S = size * ss
     base = hex_rgb(hex_color)
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -108,6 +111,34 @@ def make_block(hex_color, size=96, ss=4):
     white = Image.new("RGBA", (S, S), (255, 255, 255, 255))
     img = Image.composite(Image.alpha_composite(img, Image.merge("RGBA", (*white.split()[:3], gloss))), img, img.split()[3].point(lambda v: 255 if v > 0 else 0))
     return img.resize((size, size), Image.LANCZOS)
+
+
+BLOCK_UP = 4   # every art pixel is 4x4 texels, so linear filtering in the game keeps it crisp
+
+
+def make_blocks():
+    """All blocks of all themes in one texture (one texture = the whole board is one draw batch). A theme is a row of 34 px, a
+    kind a column of 17 px: 15 x 20 tile (lit top 5 + front 15), below it a 5 x 5 tile for small boards and a 13 x 6 slab
+    (one slice of the stack, for the line-clear effect). Regions are read by scripts/style.gd."""
+    im = np.zeros((34 * len(THEMES), 17 * 8, 4), np.uint8)
+    for t, theme in enumerate(THEMES):
+        for k, color in enumerate(theme["colors"]):
+            m = stack_models.block(color, k)
+            y, x = t * 34, k * 17
+            fr = m.frame(0.0)[0]
+            ys, xs = np.nonzero(fr[..., 3])
+            tile = fr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            assert tile.shape[1] == 15 and 17 <= tile.shape[0] <= 20, tile.shape
+            im[y + 20 - tile.shape[0]:y + 20, x:x + 15] = tile
+            c = np.array(hex_rgb(color))
+            mini = im[y + 21:y + 26, x:x + 5]
+            mini[:] = (*c, 255)
+            mini[0, :, :3] = c * 0.7 + 76
+            mini[4, :, :3] = mini[:, 4, :3] = c * 0.5
+            slab = im[y + 27:y + 33, x:x + 13]
+            slab[..., :3], slab[..., 3] = m.pal[m.c[9]], 255
+    out = Image.fromarray(im)
+    return out.resize((out.width * BLOCK_UP, out.height * BLOCK_UP), Image.NEAREST)
 
 
 # ------------------------------------------------------------------ background
@@ -400,9 +431,7 @@ def main():
         os.makedirs(os.path.join(ASSETS, d), exist_ok=True)
     for old in glob.glob(os.path.join(ASSETS, "blocks", "*.png")):
         os.remove(old)
-    for t in THEMES:
-        for i, c in enumerate(t["colors"]):
-            make_block(c).save(os.path.join(ASSETS, "blocks", f"{t['id']}_{i}.png"))
+    make_blocks().save(os.path.join(ASSETS, "blocks", "blocks.png"))
     for bg in BACKGROUNDS:
         make_background(bg).save(os.path.join(ASSETS, f"bg_{bg['id']}.jpg"), quality=90)
     make_logo().save(os.path.join(ASSETS, "logo.png"))

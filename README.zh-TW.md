@@ -64,7 +64,7 @@ Get-FileHash QuadFight-*.zip         # Windows PowerShell，再與檔案內容�
 - **2 PLAYERS**：本機雙人對戰——同一台電腦（兩組鍵盤區／兩支手把）或平板（兩組觸控按鈕）。
 
 ## 選項（標題畫面或暫停選單 → OPTIONS）
-- **COLORS**：方塊配色 4 種（Candy / Neon / Pastel / Colorblind）、背景 3 種（Nebula / Midnight / Sunset）
+- **COLORS**：方塊配色 4 種（Dojo / Neon / Pastel / Colorblind）、背景 3 種（Nebula / Midnight / Sunset）
 - **SOUND**：音效、音樂各自的開關與音量；音效風格 2 種（Arcade / Soft & Relaxed 柔和）；音樂風格 7 種（Super Robot 熱血機器人動畫風〔預設〕/ Chiptune / Synthwave / Chill / Lo-fi Cafe / Bossa Breeze / Music Box），按箭頭即可試聽
 - **CONTROLS / KEYS**：觸控版型（Classic / Thumbs）、左右手對調、長按移動速度、落點預覽開關、按鍵自訂
 - 設定儲存在本機（網頁版存在瀏覽器儲存空間），下次開啟自動套用

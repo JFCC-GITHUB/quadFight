@@ -8,6 +8,7 @@ const VsSelectScreen := preload("res://scripts/vs_select.gd")
 const CharSelectScreen := preload("res://scripts/char_select.gd")
 const IntroScreen := preload("res://scripts/intro.gd")
 const BonusScreen := preload("res://scripts/bonus.gd")
+const BenchScreen := preload("res://scripts/bench.gd")
 const SummaryScreen := preload("res://scripts/summary.gd")
 const Skill := preload("res://scripts/skill.gd")
 const Characters := preload("res://scripts/characters.gd")
@@ -133,6 +134,14 @@ func show_summary() -> void:
 func show_bonus(free: bool = false) -> void:
 	var s := BonusScreen.new()
 	s.free = free
+	_swap(s, true)
+
+
+func show_bench() -> void:
+	var s := BenchScreen.new()
+	s.vs = true
+	s.mode = "practice"
+	s.char_id = Settings.vs_char
 	_swap(s, true)
 
 

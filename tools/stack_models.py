@@ -1,7 +1,8 @@
-"""Sample cast and blocks for the redesign. Poses: stand, walk left, walk right, cast (arms up), hit (leaning back)."""
+"""Stack models of the redesign: the blocks (used by gen_assets.py) and the approved sample fighters (phase 2).
+Poses: stand, walk left, walk right, cast (arms forward), hit (leaning back)."""
 import numpy as np
 
-from stack import Model
+from stack import Model, rgb
 
 POSES = ["stand", "walk1", "walk2", "cast", "hit"]
 STEP = {"walk1": 1, "walk2": -1}
@@ -150,9 +151,7 @@ def maskcat(pose):   # white cat thief: purple mask and cape, gold bell, long ta
 
 FIGHTERS = {"bastion": bastion, "blaze": blaze, "ironpaw": ironpaw, "maskcat": maskcat}
 
-# I O T S Z J L garbage
-COLORS = ["4fb4dc", "f2c230", "a45cc8", "6cb844", "d8443c", "4668c0", "ee8428", "7c8496"]
-# 7x7 mark carved into the front of each kind, so kinds differ by shape as well as colour
+# I O T S Z J L garbage: 7x7 mark carved into the front of each kind, so kinds differ by shape as well as colour
 MARKS = [
     ["...#...", "...#...", "...#...", "...#...", "...#...", "...#...", "...#..."],
     ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#######"],
@@ -165,9 +164,9 @@ MARKS = [
 ]
 
 
-def block(kind):
+def block(color, kind):
     """13 wide, 6 deep, 17 high: seen from 40 degrees its front fills a 15 x 15 cell with the outline, plus a thin lit top."""
-    c = np.array([int(COLORS[kind][i:i + 2], 16) for i in (0, 2, 4)], float)
+    c = np.array(rgb(color), float)
     tones = [c, c * 0.72 + 70, c * 0.68, c * 0.45]
     m = Model(13, 6, 17, ["%02x%02x%02x" % tuple(int(v) for v in t.clip(0, 255)) for t in tones], shadow=False)
     m.c[:] = 1
