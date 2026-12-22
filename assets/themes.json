@@ -59,16 +59,16 @@
  ],
  "backgrounds": [
   {
-   "id": "nebula",
-   "name": "Nebula"
+   "id": "night",
+   "name": "Night"
   },
   {
-   "id": "midnight",
-   "name": "Midnight"
+   "id": "dusk",
+   "name": "Dusk"
   },
   {
-   "id": "sunset",
-   "name": "Sunset"
+   "id": "day",
+   "name": "Day"
   }
  ]
 }

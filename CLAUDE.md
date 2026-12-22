@@ -21,25 +21,19 @@ Techniques that make the output look good:
 - **Supersample**: draw at 4x (`ss=4`) then `resize(..., Image.LANCZOS)` for clean anti-aliased edges.
 - **Retina sizes**: viewport is 540x960 but iPhones render ~3x, so make textures ≥2x the size
   they are drawn at (blocks 60px for 30px cells, icons 128px, background 1080x1920).
-- **Gradients with numpy** (`vgradient` with colour stops), pasted through a
-  `rounded_rectangle` mask (`rounded_mask`).
-- **Blocks**: voxel models (`tools/stack_models.py` `block()`, baked by `tools/stack.py`), nearest-upscaled 4x.
-  Don't `ImageDraw` semi-transparent shapes straight onto RGBA (it replaces pixels and
-  leaves grey holes); composite a separate layer with `Image.alpha_composite` instead.
-- **Logo text**: font mask → `MaxFilter` for a thick outline → stacked offset copies for 3D
-  depth → gradient fill through the mask → blurred coloured glow underneath → top-half shine.
-- **Icons**: white-on-transparent line icons on an `Icon` helper (`stroke` with round caps,
-  `arc`, `poly`, `arrow_head`), stroke width ~10% of size, so Godot can tint them via modulate.
-- **Background**: gradient + big blurred colour blobs (`GaussianBlur(220)`) + faint lines +
-  stars, then ±3 random noise to avoid banding; save as JPEG (q90) to keep it small.
+- **Everything is pixel art now**: draw at art-pixel size, then upscale with NEAREST by a whole number so the game's linear filter keeps it crisp.
+- **Blocks, fighters, effects, logo**: voxel models (`tools/stack.py` `Model`), baked from 40 degrees above.
+- **Panels / buttons** (`make_ui()`): nine-patches at 2 texels per art pixel; button textures are grey and multiplied by the scheme's colour.
+- **Backgrounds** (`make_background()`): one 270x480 dojo scene drawn with three palettes; light and shadow in flat steps.
+- **Icons**: drawn as shapes on the `Icon` helper, then thresholded to 26x26 white pixels, so Godot can tint them via modulate.
 - Always build a contact sheet and look at it (Read the PNG) before wiring assets in.
 
 Fonts are Google Fonts (OFL) fetched from `raw.githubusercontent.com/google/fonts/main/ofl/...`
 with their OFL.txt kept beside them in `assets/fonts/`.
 
 ## Code layout
-- `scripts/style.gd` – palette, fonts, preloaded textures, StyleBoxFlat factories, draw helpers.
-  Shapes (panels, buttons) are vector StyleBoxFlat (crisp at any scale); only art is bitmap.
+- `scripts/style.gd` – palette, fonts, preloaded textures, style box factories, draw helpers.
+  Panels and buttons are `slab_box.gd` (a StyleBox that draws a stone / wood nine-patch, or a flat chip for radius <= 12).
 - `scripts/ui.gd` – node builders (label, button, icon_button, card, pop_in).
 - `scripts/game.gd` – gameplay + all in-game drawing; `pieces.gd` SRS data;
   `scores.gd` / `sfx.gd` autoloads (local leaderboard; sfx synthesized in code, music = OGG loops).
@@ -63,8 +57,8 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   `dark_<fighter>`, art `assets/chars/<fighter>_dark.png` from `dark_colors()` in gen_fighters.py, `Characters.base/def/
   atlas` resolve it; it plays your theme slower/lower; same CPU level as the previous fight). CPU levels go to 20 (`CpuPlayer.MAX_LEVEL`); from level 11 it looks one piece
   ahead; `aim` + `want` make it steer toward the clears its special needs (quad recipes stay rare).
-- The title logo and falling pieces are drawn as piles of tinted copies (`title.gd` `LOGO_STACK` / `STACK`; the shift of a rotated piece's
-  layers stays vertical).
+- The title logo is a hanging sign baked in `LOGO_FRAMES` small turns (`title.gd` sways it); the falling pieces behind it are piles of tinted
+  copies (`STACK`; the shift of a rotated piece's layers stays vertical).
 - PRACTICE mode (`mode == "practice"`): same flow as the ladder (level -> you -> opponent), one fight, not recorded; result card
   offers REMATCH / OPPONENT / MENU. The CPU uses hold from Lv 4 (`HOLD_FROM`) when the other piece scores clearly better.
   The VS level card shows the lifetime skill estimate. The summary screen has a landscape layout and shrinks rows to fit.
@@ -100,7 +94,7 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   screen coordinates, never scaled) is larger on computers / in landscape.
 - SFX have two styles (`arcade`, `soft`) built lazily in `sfx.gd`; all sound names must exist in both banks.
 - Colour themes and backgrounds are defined ONLY in `tools/gen_assets.py` (`THEMES`, `BACKGROUNDS`).
-  It writes `assets/blocks/blocks.png` (ONE atlas for all themes, so a board is one draw batch; regions in `style.gd` `_block_src`), `assets/bg_<id>.jpg` and `assets/themes.json`;
+  It writes `assets/blocks/blocks.png` (ONE atlas for all themes, so a board is one draw batch; regions in `style.gd` `_block_src`), `assets/bg_<id>.png` and `assets/themes.json`;
   `style.gd` reads the JSON at runtime. To add a theme or background, add it there and re-run the script.
 
 ## Style lab (`lab/`, published at `/quadFight/lab/`)
@@ -113,7 +107,7 @@ Test page for the sprite-stack redesign (look of html5Ninja's `/lab/`): a separa
 2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards (done; the owner found phase 1 fast enough on iPhone).
 3. Fighter actions (walk in, cast, hit, win spin, break apart) and the special-attack effects, built from voxel props in `tools/gen_fx.py` (done).
    The result card waits `END_PAUSE` so the knock-out is seen.
-4. Backgrounds, panels, buttons, title, icons (the app icon still uses the glossy `make_block`) in a stone-and-wood dojo look.
+4. Backgrounds (night / dusk / day), panels, buttons, title sign, icons and app icon in a stone-and-wood dojo look (done: the redesign is complete).
 Speed test: `scripts/bench.gd`, opened from the title screen's OPTIONS -> COLORS.
 
 ## Music: compose it with Python too

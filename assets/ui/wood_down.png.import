@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://f3ld6vabc6qn"
-path="res://.godot/imported/bg_midnight.jpg-4fa8ef40c3f15b3e39b46abc74cea9f8.ctex"
+uid="uid://btrcedq2e8jxm"
+path="res://.godot/imported/wood_down.png-0ede66002b3bf5461cc39ef5cdf0e6ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg_midnight.jpg"
-dest_files=["res://.godot/imported/bg_midnight.jpg-4fa8ef40c3f15b3e39b46abc74cea9f8.ctex"]
+source_file="res://assets/ui/wood_down.png"
+dest_files=["res://.godot/imported/wood_down.png-0ede66002b3bf5461cc39ef5cdf0e6ed.ctex"]
 
 [params]
 

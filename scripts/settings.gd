@@ -25,7 +25,7 @@ var music_style := "robot"  # see assets/music/styles.json
 var sfx_style := "arcade"   # "arcade" | "soft"
 # Look
 var theme := "dojo"
-var background := "nebula"
+var background := "night"
 # Controls
 var layout := "snes"  # "snes" | "classic" | "thumbs"
 var swap_sides := false
@@ -58,6 +58,7 @@ func _ready() -> void:
 	if theme == "candy":  # the old default, replaced by "dojo"
 		theme = "dojo"
 	background = cfg.get_value("look", "background", background)
+	background = {"nebula": "night", "midnight": "night", "sunset": "dusk"}.get(background, background)  # names before the dojo
 	control_mode = cfg.get_value("controls", "mode", control_mode)
 	for a in ACTIONS:
 		if cfg.has_section_key("keys", a[0]):

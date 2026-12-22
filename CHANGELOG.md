@@ -10,6 +10,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 - **New fighters:** all 12 (and their dark copies) are now full figures in the same stacked pixel style, standing beside the boards.
 - **Fighters act:** they walk in, push out attacks, flinch when hit; the winner spins round and the loser breaks apart before the result card.
 - **All 12 special-attack effects** are redrawn in the same style.
+- **A dojo everywhere:** wood and stone panels and buttons, a hanging title sign, pixel icons, a new app icon.
+- Backgrounds are now the dojo at **Night, Dusk and Day** (Nebula and Midnight become Night, Sunset becomes Dusk).
 - The Candy theme is replaced by **Dojo** (the new default); Neon, Pastel and Colorblind keep their colours.
 
 ### Added

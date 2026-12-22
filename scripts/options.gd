@@ -125,11 +125,11 @@ func _card(rect: Rect2, selected: bool, cb: Callable) -> Button:
 		Sfx.play("click")
 		cb.call()
 		_rebuild_soon())
-	var border := Style.CYAN if selected else Color(1, 1, 1, 0.14)
-	var glow := Color(0.2, 0.8, 1, 0.4) if selected else Color(0, 0, 0, 0)
+	var border := Style.GOLD if selected else Style.PANEL_BORDER
+	var glow := Color(Style.GOLD, 0.35) if selected else Color(0, 0, 0, 0)
 	var bg := Color(1, 1, 1, 0.1) if selected else Color(1, 1, 1, 0.05)
 	for st in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(st, Style.panel_box(bg, 14, border, glow, 10 if selected else 0))
+		b.add_theme_stylebox_override(st, Style.panel_box(bg, 14, border, glow))
 	b.clip_contents = true
 	return b
 
@@ -163,10 +163,10 @@ func _build_colors() -> void:
 		var card := _card(Rect2(32 + i * (w + gap), y, w, 130), Settings.background == id,
 			func(): Settings.background = id)
 		var tr := TextureRect.new()
-		tr.texture = load("res://assets/bg_%s.jpg" % id)
-		tr.position = Vector2(3, 3)
-		tr.size = Vector2(w - 6, 124)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # before size, see above
+		tr.texture = load("res://assets/bg_%s.png" % id)
+		tr.position = Vector2(8, 8)   # inside the gold line of the chosen card
+		tr.size = Vector2(w - 16, 114)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(tr)
@@ -247,16 +247,8 @@ func _slider(rect: Rect2, value: float) -> HSlider:
 	s.step = 0.05
 	s.value = value
 	s.focus_mode = Control.FOCUS_NONE
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(1, 1, 1, 0.14)
-	track.set_corner_radius_all(6)
-	track.content_margin_top = 7
-	track.content_margin_bottom = 7
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Style.CYAN
-	fill.set_corner_radius_all(6)
-	fill.content_margin_top = 7
-	fill.content_margin_bottom = 7
+	var track := Style.slider_box(Color(0.1, 0.08, 0.16))
+	var fill := Style.slider_box(Style.GOLD.darkened(0.15))
 	s.add_theme_stylebox_override("slider", track)
 	s.add_theme_stylebox_override("grabber_area", fill)
 	s.add_theme_stylebox_override("grabber_area_highlight", fill)
@@ -329,7 +321,7 @@ func _draw() -> void:
 	Style.draw_icon(self, "gear", Vector2(172, 66), 40, Style.TEXT)
 	Style.text(self, Style.FONT_DISPLAY, Vector2(0, 82), "OPTIONS", 38, Style.TEXT,
 		HORIZONTAL_ALIGNMENT_CENTER, size.x + 62, 8)
-	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER, Color(0.3, 0.2, 0.9, 0.25), 24), PANEL)
+	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER), PANEL)
 	if tab == 2:
 		_draw_pad_preview()
 

@@ -59,16 +59,8 @@ func _build_stepper(sx: float, sw: float, y0: float) -> void:
 	slider.step = 1
 	slider.value = level
 	slider.focus_mode = Control.FOCUS_NONE
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(1, 1, 1, 0.14)
-	track.set_corner_radius_all(6)
-	track.content_margin_top = 7
-	track.content_margin_bottom = 7
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Style.CYAN
-	fill.set_corner_radius_all(6)
-	fill.content_margin_top = 7
-	fill.content_margin_bottom = 7
+	var track := Style.slider_box(Color(0.1, 0.08, 0.16))
+	var fill := Style.slider_box(Style.GOLD.darkened(0.15))
 	slider.add_theme_stylebox_override("slider", track)
 	slider.add_theme_stylebox_override("grabber_area", fill)
 	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
@@ -154,7 +146,7 @@ func _draw() -> void:
 	var cx := 290.0 if land else hx
 	Style.text(self, cap, Vector2(cx - 300.0, 112 if land else 140), sub, 15, Style.MUTED, HORIZONTAL_ALIGNMENT_CENTER, 600.0)
 	var card := Rect2(570, 120, 360, 290) if land else (Rect2(26, 366, 488, 214) if mode == "tournament" else Rect2(26, 312, 488, 226))
-	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER, Color(0.3, 0.2, 0.9, 0.25), 24), card)
+	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER), card)
 	if mode == "tournament":
 		_draw_tour_card(card, cap)
 	else:

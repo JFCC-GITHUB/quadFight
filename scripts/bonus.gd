@@ -163,9 +163,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
 	var cx := size.x * 0.5
 	var car := _car_pos()
-	# road
-	draw_rect(Rect2(0, car.y + 170, size.x, size.y - car.y - 170), Color(0.08, 0.07, 0.14, 0.9))
-	draw_rect(Rect2(0, car.y + 170, size.x, 4), Color(1, 1, 1, 0.25))
 	Style.text(self, Style.FONT_DISPLAY, Vector2(0, 62 if land else 90), "BONUS STAGE", 40, Style.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8)
 	Style.text(self, Style.caption_font(), Vector2(0, 92 if land else 122), "SMASH THE CAR!  TAP OR PRESS ANY KEY AS FAST AS YOU CAN",
 		13, Style.MUTED, HORIZONTAL_ALIGNMENT_CENTER, size.x)
@@ -192,7 +189,7 @@ func _draw() -> void:
 			Color(1, 1, 1, 0.5 + 0.5 * sin(t * 12.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
 	elif state == 2:
 		var card := Rect2(30, 110, 380, 240) if land else Rect2(50, 150, 440, 230)
-		draw_style_box(Style.panel_box(Color(0.08, 0.07, 0.2, 0.95), 26, Color(1, 1, 1, 0.14), Color(0.4, 0.3, 1.0, 0.35), 28), card)
+		draw_style_box(Style.panel_box(Color(0.08, 0.07, 0.2, 0.95), 26, Color(1, 1, 1, 0.14)), card)
 		var destroyed := hp <= 0
 		Style.text(self, Style.FONT_DISPLAY, card.position + Vector2(0, 66), "DESTROYED!" if destroyed else "TIME UP", 42,
 			Color.GOLD if destroyed else Color("ff6f8e"), HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 8)

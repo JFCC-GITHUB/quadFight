@@ -189,7 +189,7 @@ func _draw() -> void:
 		var on := i == selected and not random_pick
 		var border := col if on else Style.PANEL_BORDER
 		var glow := Color(col, 0.45 + 0.2 * sin(time * 5.0)) if on else Color(0, 0, 0, 0)
-		draw_style_box(Style.panel_box(Color(0.1, 0.07, 0.22, 0.92) if on else Style.PANEL, 18, border, glow, 18 if on else 0), r)
+		draw_style_box(Style.panel_box(Color(0.1, 0.07, 0.22, 0.92) if on else Style.PANEL, 18, border, glow), r)
 		var tx := 124.0 if land else 130.0
 		var avail := r.size.x - tx - 10.0
 		Style.text(self, Style.FONT_DISPLAY, r.position + Vector2(tx, 52), d["name"],
@@ -204,12 +204,12 @@ func _draw() -> void:
 	var col := Color(d["color"])
 	var box := Rect2(716, 100, 224, 320) if land else Rect2(26, 700, 488, 128)
 	if random_pick:
-		draw_style_box(Style.panel_box(Style.PANEL, 22, Color(Style.GOLD, 0.7), Color(Style.GOLD, 0.18), 20), box)
+		draw_style_box(Style.panel_box(Style.PANEL, 22, Color(Style.GOLD, 0.7), Color(Style.GOLD, 0.14)), box)
 		Style.text(self, Style.FONT_DISPLAY, box.position + Vector2(18, 44), "RANDOM", 28, Style.GOLD)
 		draw_multiline_string(Style.FONT_SEMI, box.position + Vector2(18, 74), "A random fighter, picked when the fight starts." if mode == "versus" else "A different fighter every time you start the ladder.",
 			HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 36.0, 15, 4, Style.TEXT)
 		return
-	draw_style_box(Style.panel_box(Style.PANEL, 22, Color(col, 0.7), Color(col, 0.18), 20), box)
+	draw_style_box(Style.panel_box(Style.PANEL, 22, Color(col, 0.7), Color(col, 0.14)), box)
 	var bx := box.position.x + 18.0
 	Style.text(self, Style.FONT_DISPLAY, Vector2(bx, box.position.y + 38), d["skill"], 24 if land else 26, col)
 	_draw_pips(d["id"], Vector2(bx, box.position.y + 50), 26.0, col)

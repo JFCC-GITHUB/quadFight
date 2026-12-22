@@ -6,6 +6,7 @@ const FONT_BOLD := preload("res://assets/fonts/Rajdhani-Bold.ttf")
 const FONT_SEMI := preload("res://assets/fonts/Rajdhani-SemiBold.ttf")
 
 const LOGO := preload("res://assets/logo.png")
+const SlabBox := preload("res://scripts/slab_box.gd")
 const ICONS := {
 	"fullscreen": preload("res://assets/icons/fullscreen.png"),
 	"fullscreen_exit": preload("res://assets/icons/fullscreen_exit.png"),
@@ -31,27 +32,34 @@ const ICONS := {
 }
 const KNOB := preload("res://assets/icons/knob.png")
 
+const LOGO_FRAMES := 7   # the sign turned from left to right, side by side
+const UI := {
+	"panel": preload("res://assets/ui/panel.png"), "board": preload("res://assets/ui/board.png"),
+	"stone": preload("res://assets/ui/stone.png"), "stone_down": preload("res://assets/ui/stone_down.png"),
+	"wood": preload("res://assets/ui/wood.png"), "wood_down": preload("res://assets/ui/wood_down.png"),
+	"round": preload("res://assets/ui/round.png"), "round_down": preload("res://assets/ui/round_down.png"),
+}
+
 # Palette
-const TEXT := Color("f2f4ff")
-const MUTED := Color("8f97c9")
-const GOLD := Color("ffd34d")
-const CYAN := Color("36e2ff")
-const PINK := Color("ff4fb8")
-const PANEL := Color(0.07, 0.08, 0.2, 0.72)
-const PANEL_BORDER := Color(1, 1, 1, 0.1)
+const TEXT := Color("f7f0e0")
+const MUTED := Color("bdb0c4")
+const GOLD := Color("f7c83c")
+const CYAN := Color("8fd4f0")
+const PANEL := Color(0, 0, 0, 0.85)
+const PANEL_BORDER := Color(0, 0, 0, 0)
 const MEDALS := [Color("ffd34d"), Color("d5def0"), Color("e3955f")]
 
-# Button colour schemes: [face, bottom edge]
-const BTN_PRIMARY := [Color("19c7e6"), Color("0d6f99")]
-const BTN_ACCENT := [Color("9b5cff"), Color("5a2bb3")]
-const BTN_GLASS := [Color(1, 1, 1, 0.09), Color(0, 0, 0, 0.35)]
+# Button colour schemes: [face, material]
+const BTN_PRIMARY := [Color("d2453a"), "wood"]     # red lacquer
+const BTN_ACCENT := [Color("a86f40"), "wood"]
+const BTN_GLASS := [Color("6d6782"), "stone"]
 # SNES pad colours: dark D-pad, red A / yellow B / blue X / green Y.
-const BTN_DPAD := [Color("5a5f6e"), Color("2b2e38")]
-const BTN_SNES_A := [Color("e04848"), Color("9c1f2a")]
-const BTN_SNES_B := [Color("f2c230"), Color("b07d10")]
-const BTN_SNES_X := [Color("4a86e8"), Color("23499c")]
-const BTN_SNES_Y := [Color("48c070"), Color("1f7a42")]
-const BTN_DANGER := [Color("c43d5e"), Color("6e1d33")]
+const BTN_DPAD := [Color("6d6782"), "stone"]
+const BTN_SNES_A := [Color("d8443c"), "wood"]
+const BTN_SNES_B := [Color("f2c230"), "wood"]
+const BTN_SNES_X := [Color("4668c0"), "wood"]
+const BTN_SNES_Y := [Color("6cb844"), "wood"]
+const BTN_DANGER := [Color("8e2f3c"), "wood"]
 
 static var _label_font: FontVariation
 static var _data := {}
@@ -121,7 +129,7 @@ static func block_texture(theme_id: String, kind: int) -> Texture2D:
 static func bg_texture() -> Texture2D:
 	var id: String = Settings.background
 	if not _bg_cache.has(id):
-		_bg_cache[id] = load("res://assets/bg_%s.jpg" % id)
+		_bg_cache[id] = load("res://assets/bg_%s.png" % id)
 	return _bg_cache[id]
 
 
@@ -142,38 +150,46 @@ static func caption_font() -> Font:
 	return _label_font
 
 
+## Large panels (radius over 12) are dark stone slabs whatever `bg` is (its alpha decides how solid they look); small ones are
+## flat chips filled with `bg`. `border` = coloured inlay.
 static func panel_box(bg: Color = PANEL, radius: int = 16, border: Color = PANEL_BORDER,
-		glow: Color = Color(0, 0, 0, 0), glow_size: int = 0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_corner_radius_all(radius)
-	s.set_border_width_all(2)
-	s.border_color = border
-	s.shadow_color = glow
-	s.shadow_size = glow_size
-	s.anti_aliasing = true
+		glow: Color = Color(0, 0, 0, 0)) -> StyleBox:
+	var s := SlabBox.new()
+	s.border = border
+	s.glow = glow
+	if radius > 12:
+		s.tex = UI["panel"]
+		s.fill = Color(1, 1, 1, lerpf(0.6, 1.0, bg.a))
+	else:
+		s.fill = bg
 	return s
 
 
-## Chunky "pressable" button face: a coloured top with a darker bottom edge.
-static func button_box(scheme: Array, pressed: bool, radius: int = 18) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	var face: Color = scheme[0]
-	s.bg_color = face.lightened(0.12) if pressed else face
-	s.set_corner_radius_all(radius)
-	s.border_color = scheme[1]
-	s.border_width_bottom = 2 if pressed else 7
-	s.border_width_top = 5 if pressed else 0
-	s.border_blend = false
-	if face.a < 1.0:
-		s.border_width_left = 2
-		s.border_width_right = 2
-		s.border_width_top = 2 if not pressed else 6
-		s.border_color = Color(1, 1, 1, 0.14)
-	s.shadow_color = Color(0, 0, 0, 0.3)
-	s.shadow_size = 6
-	s.shadow_offset = Vector2(0, 3)
-	s.anti_aliasing = true
+## The wooden frame around a playing field.
+static func board_box(inlay: Color, glow: Color) -> StyleBox:
+	var s := SlabBox.new()
+	s.tex = UI["board"]
+	s.border = inlay
+	s.inlay = 8.0
+	s.glow = glow
+	return s
+
+
+## Pressable slab: painted wood or stone with a dark foot that disappears when pressed. Radius 30+ = a round pad button.
+static func button_box(scheme: Array, pressed: bool, radius: int = 18) -> StyleBox:
+	var s := SlabBox.new()
+	s.whole = radius >= 30
+	s.tex = UI[("round" if s.whole else scheme[1]) + ("_down" if pressed else "")]
+	s.fill = scheme[0].lightened(0.12) if pressed else scheme[0]
+	s.content_margin_bottom = 2.0 if pressed else 8.0
+	s.content_margin_top = 4.0 if pressed else 0.0
+	return s
+
+
+static func slider_box(fill: Color) -> StyleBox:
+	var s := panel_box(fill, 6)
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
 	return s
 
 
