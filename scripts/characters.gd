@@ -50,8 +50,6 @@ const FX_HIT := {
 	"lilyhop": preload("res://assets/fx/lilyhop_hit.png"), "maskcat": preload("res://assets/fx/maskcat_hit.png"),
 }
 const VOLT_HIT_RIGHT := preload("res://assets/fx/volt_hit_r.png")
-const FX_FRAMES := 8
-const FX_CELL := 192  # px of one animation frame in a strip
 
 
 ## The tournament boss is a "dark" copy of the player's own fighter, id "dark_<fighter>".
@@ -83,11 +81,11 @@ static var _stacks := {}
 
 ## Baked fighter (tools/gen_fighters.py): columns = 48 angles, rows = poses. Loaded on demand and dropped with the last
 ## Portrait that shows it: an atlas takes about 2 MB of video memory.
-static func atlas(id: String) -> Texture2D:
-	return load("res://assets/chars/%s%s.png" % [base(id), "_dark" if is_dark(id) else ""])
+static func atlas(id: String, suffix: String = "") -> Texture2D:
+	return load("res://assets/chars/%s%s%s.png" % [base(id), "_dark" if is_dark(id) else "", suffix])
 
 
-## Frame size (fw, fh) and the ground point under the feet (px, py), in art pixels.
+## Frame size (fw, fh), the ground point under the feet (px, py) and the model size (w, l, h = number of slices), in art pixels.
 static func frame(id: String) -> Dictionary:
 	if _stacks.is_empty():
 		_stacks = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chars/stacks.json"))

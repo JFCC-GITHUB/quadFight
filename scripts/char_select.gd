@@ -121,7 +121,7 @@ func _select(i: int) -> void:
 		page = i / PER_PAGE
 		_build.call_deferred()
 	var id: String = Characters.LIST[i]["id"]
-	fx.play(Characters.FX_HIT[id], Rect2(780, 304, 120, 120) if land else Rect2(400, 708, 120, 120), 10.0, true)
+	fx.play(Characters.FX_HIT[id], Rect2(780, 304, 120, 120) if land else Rect2(400, 708, 120, 120), 13.0, true)
 	queue_redraw()
 
 

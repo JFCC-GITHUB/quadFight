@@ -88,6 +88,7 @@ func _hit() -> void:
 	hp -= 1
 	hits += 1
 	punch = 0.12
+	fighter.act(Portrait.CAST, 0.12)
 	shake = 0.12
 	_spark_burst(7, 1.0)
 	pops.append({"text": ["POW!", "BAM!", "CRASH!", "SMASH!"][randi() % 4], "pos": _car_pos() + Vector2(randf_range(40, 300), -10), "life": 0.5})

@@ -56,7 +56,8 @@ func _load() -> void:
 	clear_rows = []   # keep the rows: the full board and the flying slices are drawn together
 	state = State.PLAYING
 	incoming = 0
-	_play_fx(Characters.fx_hit(char_id), Rect2(BOARD_POS.x, BOARD_POS.y + ROWS * CELL - 262.0, 300, 300), 12.0)
+	_play_fx(Characters.fx_hit(char_id), Rect2(BOARD_POS.x, BOARD_POS.y + ROWS * CELL - 262.0, 300, 300), 18.0)
+	player_portrait.act(Portrait.HIT, 0.5)
 
 
 ## [average fps, fps of the slowest second, longest frame in ms]
