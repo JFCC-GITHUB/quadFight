@@ -40,6 +40,13 @@ jobs:
           mkdir -v -p build/web
           godot --headless --export-release "Web" build/web/index.html
           ls -la build/web
+      - name: Add the style lab page (/lab/)
+        run: |
+          mkdir -p build/web/lab
+          godot --headless --path lab --import || true
+          godot --headless --path lab --export-pack "Web" "$PWD/build/web/lab/lab.pck"
+          cp lab/index.html build/web/lab/
+          test -s build/web/lab/lab.pck
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
