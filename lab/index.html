@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>QuadFight Style Lab</title>
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #14101f; color: #ddd; font-family: sans-serif; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#msg { position: absolute; top: 40%; left: 0; right: 0; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="msg">loading…</div>
+<!-- Reuses the game's engine (../index.js, ../index.wasm); only lab.pck belongs to this page. -->
+<script src="../index.js"></script>
+<script>
+const engine = new Engine({
+  executable: "../index",
+  mainPack: "lab.pck?v=" + Date.now(),
+  canvasResizePolicy: 2,
+  focusCanvas: true,
+  args: [],
+  gdextensionLibs: [],
+});
+engine.startGame().then(() => document.getElementById("msg").remove(),
+  (e) => { document.getElementById("msg").textContent = "failed: " + e; });
+</script>
+</body>
+</html>

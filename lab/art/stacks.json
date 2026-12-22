@@ -1,0 +1,27 @@
+{
+ "angles": 48,
+ "elev": 40,
+ "w": 31,
+ "l": 31,
+ "h": 44,
+ "fw": 47,
+ "fh": 66,
+ "px": 23.5,
+ "py": 49.858672586896134,
+ "poses": [
+  "idle",
+  "breathe",
+  "walk_a",
+  "walk_b",
+  "attack",
+  "hurt",
+  "win"
+ ],
+ "fighters": [
+  "blaze",
+  "ironpaw",
+  "titan"
+ ],
+ "bw": 15,
+ "bcap": 4
+}
