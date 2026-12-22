@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxcpeybkmrq04"
-path="res://.godot/imported/colorblind_1.png-7f7273aae582d780a7154524fdd038fb.ctex"
+uid="uid://b6wjakpr8tf34"
+path="res://.godot/imported/blocks.png-c553cd83272284dc5ad68bada904dabf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/colorblind_1.png"
-dest_files=["res://.godot/imported/colorblind_1.png-7f7273aae582d780a7154524fdd038fb.ctex"]
+source_file="res://assets/blocks/blocks.png"
+dest_files=["res://.godot/imported/blocks.png-c553cd83272284dc5ad68bada904dabf.ctex"]
 
 [params]
 

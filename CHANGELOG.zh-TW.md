@@ -4,6 +4,14 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)；版本號遵循[語意化版本](https://semver.org/lang/zh-TW/)。
 
+## [未發佈]
+### 變更
+- **全新方塊美術**：略為俯視的立體方塊，每種方塊有不同刻紋；消行時方塊切片飛散。
+- Candy 配色改為 **Dojo**（新的預設）；Neon、Pastel、Colorblind 配色不變。
+
+### 新增
+- **SPEED TEST**（標題畫面 → OPTIONS → COLORS）：跑 10 秒負擔最重的對戰畫面，顯示實測 fps。
+
 ## [1.1.0] – 2026-12-02
 ### 新增
 - **離線遊玩／安裝成 App（網頁版）：** 第一次開啟時由 service worker 把遊戲快取下來，之後沒有網路也能啟動

@@ -4,6 +4,14 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Changed
+- **New block art:** solid blocks seen slightly from above, with a different carved mark on every kind. Cleared lines fly apart in slices.
+- The Candy theme is replaced by **Dojo** (the new default); Neon, Pastel and Colorblind keep their colours.
+
+### Added
+- **SPEED TEST** (title screen → OPTIONS → COLORS): 10 seconds of the heaviest VS screen, then the measured fps.
+
 ## [1.1.0] – 2026-12-02
 ### Added
 - **Offline play / install as an app (web build):** a service worker caches the game on the first visit, so after that it starts with no connection

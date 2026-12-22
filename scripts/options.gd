@@ -11,6 +11,7 @@ const PANEL := Rect2(16, 196, 508, 640)
 
 var on_close: Callable = func(): pass
 var on_secret: Callable = Callable()  # set by the title screen: seven quick taps on the title open the bonus game
+var on_bench: Callable = Callable()   # set by the title screen: opens the speed test
 var _taps := 0
 var _last_tap := 0
 var tab := 0
@@ -145,10 +146,10 @@ func _build_colors() -> void:
 			Style.FONT_DISPLAY)
 		for k in 7:
 			var tr := TextureRect.new()
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # before size: the texture is larger than the box
 			tr.texture = Style.block_texture(id, k)
 			tr.position = Vector2(166 + k * 43, 20)
 			tr.size = Vector2(40, 40)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(tr)
 		y += 90.0
@@ -172,6 +173,8 @@ func _build_colors() -> void:
 		var l := UI.label(card, bgs[i]["name"], Rect2(0, 92, w, 34), 18)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		l.add_theme_constant_override("outline_size", 8)
+	if on_bench.is_valid():
+		UI.button(content, "SPEED TEST", Rect2(32, 782, 476, 46), on_bench, 18, Style.BTN_GLASS)
 
 
 # ---------------------------------------------------------------- SOUND
