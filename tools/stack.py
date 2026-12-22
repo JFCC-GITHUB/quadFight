@@ -66,23 +66,16 @@ class Model:
             img[sh] = (0, 0, 0, 76)
         return img, ax, ay
 
-    def slices(self):
-        """Unrotated slices side by side, for the "flies apart" effects."""
-        out = np.zeros((self.h, self.l, self.w, 4), np.uint8)
-        out[..., :3] = self.pal[self.c]
-        out[..., 3] = (self.c > 0) * 255
-        return Image.fromarray(np.concatenate(list(out), axis=1))
-
 
 def atlas(poses):
-    """Columns = angles, rows = poses. Returns the image and what the game needs to draw it."""
-    rows = []
-    for m in poses:
-        fr = [m.frame(math.tau * a / ANGLES) for a in range(ANGLES)]
-        rows.append(np.concatenate([f[0] for f in fr], axis=1))
-    im = np.concatenate(rows)
-    fw = im.shape[1] // ANGLES
-    assert im.shape[1] <= 4096                  # largest texture every phone accepts
-    m = poses[0]
-    return Image.fromarray(im), {"fw": fw, "fh": im.shape[0] // len(poses), "px": fr[0][1], "py": fr[0][2],
-                                 "w": m.w, "l": m.l, "h": m.h}
+    """Columns = angles, rows = poses, every frame cropped to the box they all fit in. Returns the image and its frame size
+    and anchor (px, py = the ground point under the figure)."""
+    frames = [[m.frame(math.tau * a / ANGLES) for a in range(ANGLES)] for m in poses]
+    _, ax, ay = frames[0][0]
+    grid = np.array([[f[0] for f in row] for row in frames])
+    used = grid[..., 3].any(axis=(0, 1))
+    ys, xs = np.nonzero(used.any(axis=1))[0], np.nonzero(used.any(axis=0))[0]
+    grid = grid[:, :, ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+    im = Image.fromarray(np.concatenate([np.concatenate(list(row), axis=1) for row in grid]))
+    assert max(im.size) <= 4096                 # largest texture every phone accepts
+    return im, {"fw": grid.shape[3], "fh": grid.shape[2], "px": ax - int(xs[0]), "py": ay - int(ys[0])}

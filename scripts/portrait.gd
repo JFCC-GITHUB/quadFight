@@ -1,14 +1,19 @@
 extends Control
-## Draws a character's pixel-art portrait with nearest-neighbour filtering (keeps the pixels crisp).
-## `crop` (in 0..1 of the image) shows only part of it, e.g. the head.
+## Shows a fighter standing in this box (feet at the bottom): one frame of its baked sprite stack, whole or half art pixels.
 
 const Characters := preload("res://scripts/characters.gd")
 
+const ANGLES := 48
+const RIGHT := 43        # facing right, turned a little to the viewer so the face shows
+const LEFT := 5
+const FIGURE := Vector2(36, 48)   # art pixels a figure needs; hats and weapons may stick out
+const FOOT := 8.0        # art pixels from the ground point to the bottom of the shadow
+
 var char_id := "bastion"
-var crop := Rect2(0, 0, 1, 1)
-var dim := 1.0
-var flip_h := false
-var phase := randf() * 6.0   # so portraits on one screen do not sway in step
+var face_left := false
+var tex: Texture2D
+var angle := RIGHT
+var phase := randf() * 6.0   # so fighters on one screen do not sway in step
 
 
 func _init() -> void:
@@ -18,39 +23,20 @@ func _init() -> void:
 
 func set_char(id: String) -> void:
 	char_id = id
+	tex = Characters.atlas(id)
 	queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if Characters.layers(char_id) != null:
+	var a := (LEFT if face_left else RIGHT) + roundi(sin(Time.get_ticks_msec() * 0.0016 + phase) * 1.4)
+	if a != angle:
+		angle = a
 		queue_redraw()
 
 
-## Sprite stack: the figure is a pile of flat layers (back to front) shifted sideways by whole pixels in proportion to
-## their depth, so a slow sway makes the head, arms and armour move against each other like a paper diorama.
-func _draw_stack(lay: Texture2D) -> void:
-	var n := int(lay.get_width() / 72)
-	var t := Time.get_ticks_msec() / 1000.0 + phase
-	var sway := sin(t * 1.4) * 2.4
-	var bob := sin(t * 2.1)
-	if flip_h:
-		draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
-	var tint := Color(dim, dim, dim, 1)
-	for i in n:
-		var d := float(i) / float(maxi(n - 1, 1)) * 2.0 - 1.0   # -1 back ... +1 front
-		var dx := roundi(sway * d)
-		var dy := roundi(bob * 0.7 * (d + 1.0) * 0.5)
-		var src := Rect2(i * 72 + 4 + crop.position.x * 64.0 - dx, 4 + crop.position.y * 64.0 - dy, crop.size.x * 64.0, crop.size.y * 64.0)
-		draw_texture_rect_region(lay, Rect2(Vector2.ZERO, size), src, tint)
-
-
 func _draw() -> void:
-	var stack: Texture2D = Characters.layers(char_id)
-	if stack != null:
-		_draw_stack(stack)
-		return
-	var tex: Texture2D = Characters.portrait(char_id)
-	var s := tex.get_size()
-	if flip_h:
-		draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
-	draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(crop.position * s, crop.size * s), Color(dim, dim, dim, 1))
+	var f := Characters.frame(char_id)
+	var fs := Vector2(f["fw"], f["fh"])
+	var s := maxf(1.0, floorf(minf(size.x / FIGURE.x, size.y / FIGURE.y) * 2.0) / 2.0)
+	var at := Vector2(size.x * 0.5, size.y - FOOT * s) - Vector2(f["px"], f["py"]) * s
+	draw_texture_rect_region(tex, Rect2(at.round(), fs * s), Rect2(Vector2(posmod(angle, ANGLES) * fs.x, 0), fs))

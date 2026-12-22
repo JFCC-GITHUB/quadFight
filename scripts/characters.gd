@@ -33,14 +33,6 @@ const LIST := [
 		"desc": "2 rows with the same single gap rise from below."},
 ]
 
-const PORTRAITS := {
-	"bastion": preload("res://assets/chars/bastion.png"), "blaze": preload("res://assets/chars/blaze.png"),
-	"frost": preload("res://assets/chars/frost.png"), "volt": preload("res://assets/chars/volt.png"),
-	"shade": preload("res://assets/chars/shade.png"), "titan": preload("res://assets/chars/titan.png"),
-	"ironpaw": preload("res://assets/chars/ironpaw.png"), "moonfang": preload("res://assets/chars/moonfang.png"),
-	"nightowl": preload("res://assets/chars/nightowl.png"), "oldshell": preload("res://assets/chars/oldshell.png"),
-	"lilyhop": preload("res://assets/chars/lilyhop.png"), "maskcat": preload("res://assets/chars/maskcat.png"),
-}
 const FX_CAST := {
 	"bastion": preload("res://assets/fx/bastion_cast.png"), "blaze": preload("res://assets/fx/blaze_cast.png"),
 	"frost": preload("res://assets/fx/frost_cast.png"), "volt": preload("res://assets/fx/volt_cast.png"),
@@ -56,14 +48,6 @@ const FX_HIT := {
 	"ironpaw": preload("res://assets/fx/ironpaw_hit.png"), "moonfang": preload("res://assets/fx/moonfang_hit.png"),
 	"nightowl": preload("res://assets/fx/nightowl_hit.png"), "oldshell": preload("res://assets/fx/oldshell_hit.png"),
 	"lilyhop": preload("res://assets/fx/lilyhop_hit.png"), "maskcat": preload("res://assets/fx/maskcat_hit.png"),
-}
-const DARK_PORTRAITS := {
-	"bastion": preload("res://assets/chars/bastion_dark.png"), "blaze": preload("res://assets/chars/blaze_dark.png"),
-	"frost": preload("res://assets/chars/frost_dark.png"), "volt": preload("res://assets/chars/volt_dark.png"),
-	"shade": preload("res://assets/chars/shade_dark.png"), "titan": preload("res://assets/chars/titan_dark.png"),
-	"ironpaw": preload("res://assets/chars/ironpaw_dark.png"), "moonfang": preload("res://assets/chars/moonfang_dark.png"),
-	"nightowl": preload("res://assets/chars/nightowl_dark.png"), "oldshell": preload("res://assets/chars/oldshell_dark.png"),
-	"lilyhop": preload("res://assets/chars/lilyhop_dark.png"), "maskcat": preload("res://assets/chars/maskcat_dark.png"),
 }
 const VOLT_HIT_RIGHT := preload("res://assets/fx/volt_hit_r.png")
 const FX_FRAMES := 8
@@ -94,18 +78,20 @@ static func def(id: String) -> Dictionary:
 	return LIST[0]
 
 
-## Sprite-stack atlas of a fighter (layers side by side, 72 px cells, back to front), or null when it only has a flat portrait.
-const LAYERS := {"ironpaw": preload("res://assets/chars/ironpaw_layers.png")}
-const DARK_LAYERS := {"ironpaw": preload("res://assets/chars/ironpaw_dark_layers.png")}
+static var _stacks := {}
 
 
-static func layers(id: String) -> Texture2D:
-	var d: Dictionary = DARK_LAYERS if is_dark(id) else LAYERS
-	return d.get(base(id))
+## Baked fighter (tools/gen_fighters.py): columns = 48 angles, rows = poses. Loaded on demand and dropped with the last
+## Portrait that shows it: an atlas takes about 2 MB of video memory.
+static func atlas(id: String) -> Texture2D:
+	return load("res://assets/chars/%s%s.png" % [base(id), "_dark" if is_dark(id) else ""])
 
 
-static func portrait(id: String) -> Texture2D:
-	return DARK_PORTRAITS[base(id)] if is_dark(id) else PORTRAITS[id]
+## Frame size (fw, fh) and the ground point under the feet (px, py), in art pixels.
+static func frame(id: String) -> Dictionary:
+	if _stacks.is_empty():
+		_stacks = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chars/stacks.json"))
+	return _stacks[base(id)]
 
 
 static func fx_cast(id: String) -> Texture2D:

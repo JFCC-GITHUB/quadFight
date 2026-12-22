@@ -44,7 +44,7 @@ func _build() -> void:
 		return
 	right_pic = Portrait.new()
 	right_pic.set_char(run["cpu"])
-	right_pic.flip_h = true
+	right_pic.face_left = true
 	right_pic.size = Vector2(PIC, PIC)
 	add_child(right_pic)
 	_place()
@@ -91,7 +91,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _fighter_info(id: String, at: Vector2, align: int, w: float) -> void:
 	var d := Characters.def(id)
 	var col := Color(d["color"])
-	Style.text(self, Style.FONT_DISPLAY, at, d["name"], 34, col, align, w, 8)
+	var full := Style.FONT_DISPLAY.get_string_size(d["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	Style.text(self, Style.FONT_DISPLAY, at, d["name"], int(34.0 * minf(1.0, (w - 4.0) / full)), col, align, w, 8)
 	Style.text(self, Style.caption_font(), at + Vector2(0, 26), d["skill"], 15, Style.MUTED, align, w)
 	var pips := Characters.pips(id)
 	var total := pips.size() * 30.0 - 6.0
