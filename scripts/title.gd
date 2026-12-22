@@ -14,7 +14,6 @@ var land := false  # 960x540 layout: logo on the left, buttons on the right
 
 
 const STACK := 4        # layers per falling piece in the background
-const LOGO_STACK := 7   # layers of the logo
 
 
 func _ready() -> void:
@@ -103,16 +102,13 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	# Logo
-	var logo_w := 400.0 if land else 490.0
-	var logo_h: float = logo_w * Style.LOGO.get_height() / Style.LOGO.get_width()
-	var bob := sin(time * 1.8) * 6.0
+	var logo_w := 400.0 if land else 440.0
+	var fs := Style.LOGO.get_size() / Vector2(Style.LOGO_FRAMES, 1)
+	var bob := sin(time * 1.8) * 4.0
 	var cx := 280.0 if land else size.x * 0.5
-	var sway := sin(time * 1.1)
-	for k in LOGO_STACK:  # the logo as a stack of layers: thick letters that lean as they sway
-		var depth := float(k - (LOGO_STACK - 1))   # -(n-1) at the back ... 0 at the front
-		var shade := 0.28 + 0.72 * float(k) / float(LOGO_STACK - 1)
-		var r := Rect2(cx - logo_w * 0.5 + sway * depth * 1.3, (64 if land else 120) + bob + depth * 1.6, logo_w, logo_h)
-		draw_texture_rect(Style.LOGO, r, false, Color(shade, shade, shade, 1.0))
+	var turn := roundi((sin(time * 1.1) * 0.5 + 0.5) * (Style.LOGO_FRAMES - 1))   # the hanging sign sways
+	draw_texture_rect_region(Style.LOGO, Rect2(cx - logo_w * 0.5, (50 if land else 76) + bob, logo_w, logo_w * fs.y / fs.x),
+		Rect2(Vector2(turn * fs.x, 0), fs))
 
 	# Best score pill
 	var pill := Rect2(cx - 120.0, 336 if land else 396, 240, 50)

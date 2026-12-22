@@ -1121,7 +1121,7 @@ func _refresh_name() -> void:
 		name_slots[i].add_theme_stylebox_override("panel", Style.panel_box(
 			Color(0, 0, 0, 0.35), 16,
 			Style.CYAN if active else Color(1, 1, 1, 0.15),
-			Color(0.2, 0.8, 1, 0.35) if active else Color(0, 0, 0, 0), 14 if active else 0))
+			Color(0.2, 0.8, 1, 0.35) if active else Color(0, 0, 0, 0)))
 
 
 func _name_input(event: InputEvent) -> void:
@@ -1313,7 +1313,7 @@ func _draw_fighters() -> void:
 	var flash := special_flash * (0.5 + 0.5 * sin(time * 30.0))
 	var r := Rect2(LEFT_X, 500, COL_W, 200)
 	Style.text(self, Style.FONT_BOLD, Vector2(r.position.x, 640), d["name"], 16, col.lerp(Color.WHITE, flash), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 6)
-	Style.text(self, Style.caption_font(), Vector2(r.position.x, 658), d["skill"], 11, Style.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 4)
+	Style.text(self, Style.caption_font(), Vector2(r.position.x - 6, 658), d["skill"], 10, Style.TEXT, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 4)
 	var used := {}
 	var pips := Characters.pips(char_id)
 	var x0 := r.position.x + (r.size.x - (pips.size() * 28.0 - 4.0)) * 0.5
@@ -1448,9 +1448,9 @@ func _draw_board(xf: Transform2D) -> void:
 	var board_rect := Rect2(BOARD_POS, Vector2(COLS, ROWS) * CELL)
 	var danger := _danger() and state != State.OVER
 	var pulse := 0.5 + 0.5 * sin(time * 6.0)
-	var border := Color(1, 0.3, 0.4, 0.5 + 0.4 * pulse) if danger else Color(0.55, 0.65, 1, 0.35)
-	var glow := Color(1, 0.2, 0.35, 0.35) if danger else Color(0.2, 0.55, 1, 0.28)
-	draw_style_box(Style.panel_box(Color(0.02, 0.02, 0.08, 0.86), 12, border, glow, 22), board_rect.grow(6))
+	var border := Color(1, 0.3, 0.4, 0.5 + 0.4 * pulse) if danger else Color(0, 0, 0, 0)
+	var glow := Color(1, 0.2, 0.35, 0.35) if danger else Color(0, 0, 0, 0.3)
+	draw_style_box(Style.board_box(border, glow), board_rect.grow(8))
 	if vs and incoming > 0:  # warning gauge: how many garbage blocks are about to land
 		var h := minf(incoming, 10.0) / 10.0 * ROWS * CELL
 		var a := 0.65 + 0.3 * sin(time * 8.0)

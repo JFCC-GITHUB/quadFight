@@ -67,7 +67,7 @@ Keys are rebindable in OPTIONS → KEYS.
 - **2 PLAYERS** – local versus on one computer (two keyboards halves / two gamepads) or on a tablet (two sets of touch buttons).
 
 ## Options (title screen or pause menu → OPTIONS)
-- **COLORS** – 4 block themes (Dojo / Neon / Pastel / Colorblind), 3 backgrounds (Nebula / Midnight / Sunset).
+- **COLORS** – 4 block themes (Dojo / Neon / Pastel / Colorblind), 3 backgrounds (Night / Dusk / Day).
 - **SOUND** – separate on/off and volume for sound and music; 2 sound styles (Arcade / Soft & Relaxed); 7 original music styles
   (Super Robot [default] / Chiptune / Synthwave / Chill / Lo-fi Cafe / Bossa Breeze / Music Box).
 - **CONTROLS / KEYS** – touch layout (Classic / Thumbs), hand swap, key-repeat speed, ghost piece, key bindings.

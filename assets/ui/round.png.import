@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4b0td5whi8iu"
-path="res://.godot/imported/bg_sunset.jpg-a4774f62d6422067afbeaa5a6601a13e.ctex"
+uid="uid://draplah3h88ak"
+path="res://.godot/imported/round.png-a0bfcc20644785410e0611149c017f9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg_sunset.jpg"
-dest_files=["res://.godot/imported/bg_sunset.jpg-a4774f62d6422067afbeaa5a6601a13e.ctex"]
+source_file="res://assets/ui/round.png"
+dest_files=["res://.godot/imported/round.png-a0bfcc20644785410e0611149c017f9c.ctex"]
 
 [params]
 

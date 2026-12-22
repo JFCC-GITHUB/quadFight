@@ -50,7 +50,7 @@ func _draw() -> void:
 	Style.text(self, Style.FONT_DISPLAY, Vector2(0, 104), "RANKING", 40, Style.TEXT,
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 8)
 
-	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER, Color(0.3, 0.2, 0.9, 0.25), 24), CARD)
+	draw_style_box(Style.panel_box(Style.PANEL, 24, Style.PANEL_BORDER), CARD)
 	var cap := Style.caption_font()
 	var hy := CARD.position.y + 46
 	Style.text(self, cap, Vector2(76, hy), "NAME", 15, Style.MUTED)

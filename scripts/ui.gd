@@ -42,7 +42,7 @@ static func button(parent: Node, text: String, rect: Rect2, callback: Callable,
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if icon != "" and text != "":
 		for st in ["normal", "hover", "pressed", "hover_pressed"]:
-			var box: StyleBoxFlat = b.get_theme_stylebox(st)
+			var box: StyleBox = b.get_theme_stylebox(st)
 			box.content_margin_left = clampf(rect.size.x * 0.08, 12, 28)
 			box.content_margin_right = box.content_margin_left
 	if icon != "":
@@ -72,7 +72,7 @@ static func card(parent: Node, rect: Rect2) -> Panel:
 	p.size = rect.size
 	p.pivot_offset = rect.size * 0.5
 	p.add_theme_stylebox_override("panel", Style.panel_box(Color(0.08, 0.07, 0.2, 0.94), 26,
-		Color(1, 1, 1, 0.14), Color(0.4, 0.3, 1.0, 0.35), 28))
+		Color(1, 1, 1, 0.14)))
 	parent.add_child(p)
 	return p
 
