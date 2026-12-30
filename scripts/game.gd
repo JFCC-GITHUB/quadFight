@@ -1532,7 +1532,6 @@ func _draw_board(xf: Transform2D) -> void:
 
 	if vs and incoming > 0:   # telegraph: where the pending garbage will come down
 		var tops := {}
-		var mark := Color(1, 0.3, 0.4, 0.45 + 0.3 * sin(time * 8.0))
 		for x: int in inc_cols:
 			if not tops.has(x):
 				tops[x] = 0
@@ -1540,9 +1539,7 @@ func _draw_board(xf: Transform2D) -> void:
 					tops[x] += 1
 			tops[x] -= 1
 			if tops[x] >= 0:
-				var r := _cell_rect(x, tops[x])
-				draw_rect(r.grow(-3), Color(mark, mark.a * 0.35))
-				draw_rect(r.grow(-4), mark, false, 2.0)
+				Style.draw_block(self, GARBAGE, _cell_rect(x, tops[x]), 0.42 + 0.2 * sin(time * 8.0))
 	if vs and not special_in.is_empty():
 		Style.text(self, Style.FONT_DISPLAY, Vector2(BOARD_POS.x, BOARD_POS.y + 150), "大招來襲！", 30,
 			Color(1, 0.3, 0.4, 0.65 + 0.35 * sin(time * 12.0)), HORIZONTAL_ALIGNMENT_CENTER, COLS * CELL, 8)
