@@ -93,6 +93,9 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   `Settings.keys` / `DEFAULT_KEYS`, applied to the InputMap by `Settings.apply_keys()`. In VS the CPU panel (`cpu_rect`,
   screen coordinates, never scaled) is larger on computers / in landscape.
 - SFX have two styles (`arcade`, `soft`) built lazily in `sfx.gd`; all sound names must exist in both banks.
+- Trial (not in the released game): `inc_cols` fixes the landing columns when an attack arrives and marks them on the board; `comeback()` gives the
+  clearly higher stack 0-3 extra attack blocks (both sides); `_near_miss()` is the extra line on a lost result card. Chinese text uses
+  `assets/fonts/NotoSansTC-subset.ttf` (fallback set in `style.gd`): re-subset it when a new character appears.
 - Colour themes and backgrounds are defined ONLY in `tools/gen_assets.py` (`THEMES`, `BACKGROUNDS`).
   It writes `assets/blocks/blocks.png` (ONE atlas for all themes, so a board is one draw batch; regions in `style.gd` `_block_src`), `assets/bg_<id>.png` and `assets/themes.json`;
   `style.gd` reads the JSON at runtime. To add a theme or background, add it there and re-run the script.

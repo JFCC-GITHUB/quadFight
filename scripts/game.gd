@@ -42,6 +42,7 @@ var vs := false
 var cpu_level := 3
 var cpu: RefCounted
 var incoming := 0          # garbage blocks that will drop on the player
+var inc_cols: Array = []   # the column each of them will fall on, fixed when the attack arrives so the player can see it
 var combo := 0
 var fall_fx := {}          # Vector2i(board cell) -> {t, dur}: landing animation of garbage blocks
 var projectiles: Array = []
@@ -724,7 +725,13 @@ func _begin_clear(rows: Array) -> void:
 		st["combo"] = maxi(st["combo"], combo)
 		if n == 4:
 			st["quads"] += 1
-		_send_attack(_attack_power(n, combo), true, rows)
+		var before := board.filter(func(row): return row.has(-1))   # the full rows are still on the board: do not count them
+		while before.size() < ROWS:
+			before.push_front(_empty_row())
+		var help := comeback(before, cpu.board)
+		if help > 0:
+			_popup("逆轉 +%d" % help, Style.GOLD)
+		_send_attack(_attack_power(n, combo, help), true, rows)
 		if cpu.special_in.is_empty() and Characters.add_clear(char_id, have, n):  # one special at a time on a board
 			_fire_special(true)
 	_shake(0.3 if n == 4 else 0.15, 7.0 if n == 4 else 3.0)
@@ -760,11 +767,39 @@ func _shake(duration: float, mag: float) -> void:
 # ---------------------------------------------------------------- VS mode
 
 ## Garbage blocks sent for clearing `n` lines (random within a range, +1 per combo step), 1..10.
-func _attack_power(n: int, combo_count: int) -> int:
+func _attack_power(n: int, combo_count: int, help: int = 0) -> int:
 	var ranges := {1: [1, 2], 2: [3, 4], 3: [5, 7], 4: [8, 10]}
 	var r: Array = ranges[clampi(n, 1, 4)]
 	var bonus := clampi(combo_count - 1, 0, 3)
-	return mini(randi_range(r[0], r[1]) + bonus, 10)
+	return mini(randi_range(r[0], r[1]) + bonus + help, 10)
+
+
+## Height of the tallest column.
+static func stack_height(b: Array) -> int:
+	for y in ROWS:
+		if b[y].count(-1) < COLS:
+			return ROWS - y
+	return 0
+
+
+## Comeback help: 0-3 extra attack blocks for the side whose stack is clearly higher. It grows with the gap and is gone
+## as soon as the stacks are close again; both sides get it by the same rule.
+static func comeback(mine: Array, theirs: Array) -> int:
+	return clampi((stack_height(mine) - stack_height(theirs) - 3) / 3, 0, 3)
+
+
+## How far the player was from winning, for the result card.
+func _near_miss() -> String:
+	var left := ROWS - stack_height(cpu.board)
+	if left <= 8:
+		return "差一點！對手離頂端只剩 %d 格" % left
+	var missing: Array = []
+	for n in Characters.def(char_id)["need"]:
+		for i in Characters.def(char_id)["need"][n] - have.get(n, 0):
+			missing.append(n)
+	if missing.size() == 1:
+		return "差一點！再消一次 %d 行就能放大招" % missing[0]
+	return "對手已經疊到 %d%% 的高度" % (stack_height(cpu.board) * 100 / ROWS)
 
 
 ## Attack power first cancels the sender's own pending garbage; the rest hits the opponent.
@@ -774,6 +809,7 @@ func _send_attack(power: int, from_player: bool, rows: Array) -> void:
 	if from_player:
 		cancelled = mini(incoming, power)
 		incoming -= cancelled
+		inc_cols.resize(incoming)
 	else:
 		cancelled = mini(cpu.incoming, power)
 		cpu.incoming -= cancelled
@@ -791,13 +827,15 @@ func _send_attack(power: int, from_player: bool, rows: Array) -> void:
 		_spawn_projectiles(power, Vector2(BOARD_POS.x + COLS * CELL * 0.5, row_y), _cpu_center())
 	else:
 		incoming += power
+		for i in power:
+			inc_cols.append(randi_range(0, COLS - 1))
 		_popup("INCOMING +%d" % power, Color("ff4d6d"))
 		_spawn_projectiles(power, _cpu_center(), Vector2(BOARD_POS.x + COLS * CELL * 0.5, BOARD_POS.y + 10.0))
 	Sfx.play("attack")
 
 
 func _on_cpu_clear(n: int, combo_count: int) -> void:
-	_send_attack(_attack_power(n, combo_count), false, [])
+	_send_attack(_attack_power(n, combo_count, comeback(cpu.board, board)), false, [])
 	if (two_p or Settings.cpu_special != 0) and special_in.is_empty() and Characters.add_clear(cpu_char, cpu_have, n):
 		_fire_special(false)
 	cpu.want = _cpu_want()
@@ -879,8 +917,9 @@ func _apply_incoming() -> bool:
 		return true
 	var n := incoming
 	incoming = 0
-	for i in n:
-		var x := randi_range(0, COLS - 1)
+	var cols := inc_cols
+	inc_cols = []
+	for x: int in cols:
 		var top := ROWS
 		for yy in ROWS:
 			if board[yy][x] != -1:
@@ -931,8 +970,9 @@ func _continue_prompt() -> void:
 	cont_time = 10.0
 	cont_label = UI.label(c, "10", Rect2(0, 100, 440, 130), 110, Style.TEXT, HORIZONTAL_ALIGNMENT_CENTER, Style.FONT_DISPLAY)
 	var foe: String = Characters.def(cpu_char)["name"]
-	UI.label(c, "Fight %d of %d   vs %s" % [round_no, round_total, foe], Rect2(0, 236, 440, 34), 18, Style.MUTED,
+	UI.label(c, "Fight %d of %d   vs %s" % [round_no, round_total, foe], Rect2(0, 230, 440, 28), 18, Style.MUTED,
 		HORIZONTAL_ALIGNMENT_CENTER, Style.FONT_SEMI)
+	UI.label(c, _near_miss(), Rect2(0, 256, 440, 30), 20, Style.GOLD)
 	UI.button(c, "CONTINUE  (%d left)" % main.run["credits"], Rect2(40, 290, 360, 88), func(): main.continue_fight(), 28,
 		Style.BTN_PRIMARY, "retry")
 	UI.button(c, "GIVE UP", Rect2(40, 392, 360, 70), func():
@@ -947,7 +987,8 @@ func _vs_result(won: bool) -> void:
 	var rec: Array = Settings.record(cpu_level)
 	var last := tour and round_no >= round_total
 	var has_next := won and mode != "practice" and mode != "versus" and (tour or cpu_level < CpuPlayer.MAX_LEVEL)
-	var card_h := 372.0 + 102.0 + (92.0 if has_next else 0.0) + 70.0 + 36.0
+	var near := 0.0 if won or two_p else 36.0   # one more line on the card after a loss
+	var card_h := near + 372.0 + 102.0 + (92.0 if has_next else 0.0) + 70.0 + 36.0
 	var c := _open_overlay(Rect2(50, (960.0 - card_h) * 0.5 - 40.0, 440, card_h))
 	var title := "YOU WIN!" if won else "YOU LOSE"
 	if tour:
@@ -975,7 +1016,9 @@ func _vs_result(won: bool) -> void:
 	if two_p:
 		info = "Stats are player 1's.  2-player games are not recorded"
 	UI.label(c, info, Rect2(0, 330, 440, 28), 18, Style.CYAN, HORIZONTAL_ALIGNMENT_CENTER, Style.FONT_SEMI)
-	var y := 372.0
+	if near > 0.0:
+		UI.label(c, _near_miss(), Rect2(0, 360, 440, 34), 21, Style.GOLD)
+	var y := 372.0 + near
 	if tour:
 		if won:
 			var nxt := "FINISH" if last else "NEXT FIGHT"
@@ -1486,6 +1529,23 @@ func _draw_board(xf: Transform2D) -> void:
 			c.a = 0.45 * a * k
 			var y0 := lerpf(top, bottom, k)
 			draw_rect(Rect2(BOARD_POS.x + t["x"] * CELL + 5, y0, CELL - 10, (bottom - top) / steps + 1), c)
+
+	if vs and incoming > 0:   # telegraph: where the pending garbage will come down
+		var tops := {}
+		var mark := Color(1, 0.3, 0.4, 0.45 + 0.3 * sin(time * 8.0))
+		for x: int in inc_cols:
+			if not tops.has(x):
+				tops[x] = 0
+				while tops[x] < ROWS and board[tops[x]][x] < 0:
+					tops[x] += 1
+			tops[x] -= 1
+			if tops[x] >= 0:
+				var r := _cell_rect(x, tops[x])
+				draw_rect(r.grow(-3), Color(mark, mark.a * 0.35))
+				draw_rect(r.grow(-4), mark, false, 2.0)
+	if vs and not special_in.is_empty():
+		Style.text(self, Style.FONT_DISPLAY, Vector2(BOARD_POS.x, BOARD_POS.y + 150), "大招來襲！", 30,
+			Color(1, 0.3, 0.4, 0.65 + 0.35 * sin(time * 12.0)), HORIZONTAL_ALIGNMENT_CENTER, COLS * CELL, 8)
 
 	if state == State.PLAYING or state == State.PAUSED:
 		if Settings.ghost:

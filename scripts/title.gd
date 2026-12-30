@@ -110,6 +110,8 @@ func _draw() -> void:
 	draw_texture_rect_region(Style.LOGO, Rect2(cx - logo_w * 0.5, (50 if land else 76) + bob, logo_w, logo_w * fs.y / fs.x),
 		Rect2(Vector2(turn * fs.x, 0), fs))
 
+	Style.text(self, Style.FONT_BOLD, Vector2(12, 34), "試玩版", 20, Style.GOLD, HORIZONTAL_ALIGNMENT_LEFT, -1, 6)
+
 	# Best score pill
 	var pill := Rect2(cx - 120.0, 336 if land else 396, 240, 50)
 	draw_style_box(Style.panel_box(Color(0, 0, 0, 0.35), 27, Color(1, 0.83, 0.3, 0.35)), pill)
