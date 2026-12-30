@@ -47,6 +47,21 @@ jobs:
           godot --headless --path lab --export-pack "Web" "$PWD/build/web/lab/lab.pck"
           cp lab/index.html build/web/lab/
           test -s build/web/lab/lab.pck
+      # The trial page (/lab/trial/): the game from the trial/game-tricks branch. The released game above is already exported, and
+      # a failure here does not stop its deployment. To update the trial, put the new commit in "ref".
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: adb58e91d98565f1b09e8a7aba88c84c1ccf2412
+          path: trial
+      - name: Add the trial page (/lab/trial/)
+        continue-on-error: true
+        run: |
+          mkdir -p build/web/lab/trial
+          godot --headless --path trial --import || true
+          godot --headless --path trial --export-pack "Web" "$PWD/build/web/lab/trial/trial.pck"
+          cp lab/trial/index.html build/web/lab/trial/
+          test -s build/web/lab/trial/trial.pck
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
