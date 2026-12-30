@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v4
         continue-on-error: true
         with:
-          ref: adb58e91d98565f1b09e8a7aba88c84c1ccf2412
+          ref: 2d455a74f7cf9bd0caf2938cd2b264979e81c6ab
           path: trial
       - name: Add the trial page (/lab/trial/)
         continue-on-error: true
