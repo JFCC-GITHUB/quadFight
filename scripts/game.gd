@@ -1539,7 +1539,7 @@ func _draw_board(xf: Transform2D) -> void:
 					tops[x] += 1
 			tops[x] -= 1
 			if tops[x] >= 0:
-				Style.draw_block(self, GARBAGE, _cell_rect(x, tops[x]), 0.42 + 0.2 * sin(time * 8.0))
+				Style.draw_block(self, GARBAGE, _cell_rect(x, tops[x]), 0.65 + 0.2 * sin(time * 8.0))
 	if vs and not special_in.is_empty():
 		Style.text(self, Style.FONT_DISPLAY, Vector2(BOARD_POS.x, BOARD_POS.y + 150), "大招來襲！", 30,
 			Color(1, 0.3, 0.4, 0.65 + 0.35 * sin(time * 12.0)), HORIZONTAL_ALIGNMENT_CENTER, COLS * CELL, 8)
