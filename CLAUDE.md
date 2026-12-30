@@ -102,6 +102,11 @@ Test page for the sprite-stack redesign (look of html5Ninja's `/lab/`): a separa
 `tools/gen_stacks.py` holds the fighters as voxel code, bakes 48 angles x 7 poses at 40 degrees plus the voxel blocks into `lab/art/`;
 `lab/lab.gd` shows them (SHOW / FIGHT / BENCH). `deploy-web.yml` exports `lab.pck`; the page reuses the game's engine (`../index.js|wasm`).
 
+## Trial page (`lab/trial/`, published at `/quadFight/lab/trial/`)
+Gameplay changes the owner is still trying out: the whole game from the branch `trial/game-tricks` (the commit is pinned in `deploy-web.yml`), so
+the released game on `main` stays as it is. It saves nothing (`persistentPaths: []`), because browser storage is shared with the released game.
+Move changes from that branch into `main` only after the owner has approved them.
+
 ## Art redesign (owner approved 2026-12-22; one PR per phase)
 1. Blocks, line-clear slices, speed test (done). `Style.draw_block(..., lid)` draws the lit top only when the cell above is empty.
 2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards (done; the owner found phase 1 fast enough on iPhone).

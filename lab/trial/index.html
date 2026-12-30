@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>QuadFight 試玩版</title>
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #1c1429; color: #ddd; font-family: sans-serif; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#msg { position: absolute; top: 40%; left: 0; right: 0; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="msg">試玩版載入中…</div>
+<!-- The game with changes under trial, from the commit named in deploy-web.yml. Reuses the engine of the released game. -->
+<script src="../../index.js"></script>
+<script>
+const engine = new Engine({
+  executable: "../../index",
+  mainPack: "trial.pck?v=" + Date.now(),
+  canvasResizePolicy: 2,
+  focusCanvas: true,
+  args: [],
+  gdextensionLibs: [],
+  // The released game keeps its records in the browser storage of this same site: save nothing here, so they cannot mix.
+  persistentPaths: [],
+});
+engine.startGame().then(() => document.getElementById("msg").remove(),
+  (e) => { document.getElementById("msg").textContent = "載入失敗：" + e; });
+</script>
+</body>
+</html>
