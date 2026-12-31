@@ -62,6 +62,20 @@ jobs:
           godot --headless --path trial --export-pack "Web" "$PWD/build/web/lab/trial/trial.pck"
           cp lab/trial/index.html build/web/lab/trial/
           test -s build/web/lab/trial/trial.pck
+      # The art trial (/lab/pixels/) from the trial/pixel-art branch, same rules as the trial page above.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: d0e2e39f7b45854ccb52a404d2569705778d6df8
+          path: pixels
+      - name: Add the art trial page (/lab/pixels/)
+        continue-on-error: true
+        run: |
+          mkdir -p build/web/lab/pixels
+          godot --headless --path pixels --import || true
+          godot --headless --path pixels --export-pack "Web" "$PWD/build/web/lab/pixels/trial.pck"
+          cp lab/trial/index.html build/web/lab/pixels/
+          test -s build/web/lab/pixels/trial.pck
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

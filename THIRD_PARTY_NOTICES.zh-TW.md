@@ -33,6 +33,10 @@ Super Robot 風格是向 70–80 年代日本「超級機器人」動畫主題�
 所有圖像（方塊、背景、Logo、圖示、角色、面板、特效、獎勵關的車、應用程式圖示）皆由 `tools/` 內的 Python 腳本生成，
 涵蓋於專案的授權。不含任何第三方圖片、素材庫或下載的素材。
 
+## 儲存庫中的開發工具（不在遊戲內）
+- **Wet Pixels** 0.2.0 alpha – Copyright (c) 2026 Dead Internet Studios，MIT 授權，位於 `.claude/skills/pixel/`
+  （授權全文：`.claude/skills/pixel/scripts/wet_pixels/addons/wet_pixels/LICENSE`）。用來檢查美術，遊戲版本中不含任何部分。
+
 ## 檢視紀錄（v1.2.0）
 發行前已檢查：程式碼、介面文字與素材中是否有第三方商標或產品名稱（除下方聲明外沒有）；是否內含第三方音訊／圖像（沒有）；
 字型授權檔是否齊全（齊全）。角色名稱與設計皆為原創。
