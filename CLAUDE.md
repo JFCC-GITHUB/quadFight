@@ -57,6 +57,8 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   `dark_<fighter>`, art `assets/chars/<fighter>_dark.png` from `dark_colors()` in gen_fighters.py, `Characters.base/def/
   atlas` resolve it; it plays your theme slower/lower; same CPU level as the previous fight). CPU levels go to 20 (`CpuPlayer.MAX_LEVEL`); from level 11 it looks one piece
   ahead; `aim` + `want` make it steer toward the clears its special needs (quad recipes stay rare).
+- Walking: a planted foot moves back `STRIDE` art pixels per pose (`stack_models.py`) and `portrait.gd` picks the pose from the distance walked, so
+  feet do not slide at any speed; keep both numbers equal. `stack.py` `calm()` removes single-pixel light / dark noise when fighters are baked.
 - The title logo is a hanging sign baked in `LOGO_FRAMES` small turns (`title.gd` sways it); the falling pieces behind it are piles of tinted
   copies (`STACK`; the shift of a rotated piece's layers stays vertical).
 - PRACTICE mode (`mode == "practice"`): same flow as the ladder (level -> you -> opponent), one fight, not recorded; result card

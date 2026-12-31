@@ -17,6 +17,8 @@ var phase := randf() * 6.0   # so fighters on one screen do not sway in step
 
 enum { STAND, WALK1, WALK2, CAST, HIT }   # rows of the atlas
 const STEPS := [STAND, WALK1, STAND, WALK2]
+const STRIDE := 4.0      # art pixels walked per frame of STEPS = how far a planted foot moves back (stack_models.py)
+const SIDE := 5          # walking is seen from the side: this many angle steps away from the standing view
 const FX := 64.0         # art pixels of a cast strip frame; its ground is at y = 52
 const KO_TIME := 0.9
 
@@ -24,8 +26,8 @@ var slices: Texture2D
 var pose := STAND
 var pose_t := 0.0        # time left in this pose
 var flash := 0.0         # white flash after a hit
-var walk := 0.0          # seconds left of walking in ...
-var walk_speed := 0.0    # ... from off to the side, box pixels per second
+var walk := 0.0          # way left while walking in, box pixels
+var walk_speed := 0.0
 var turn := 0.0          # victory turn: angle steps left
 var ko_t := -1.0         # >= 0: knocked out, the slices fly apart
 
@@ -52,9 +54,9 @@ func act(p: int, secs: float) -> void:
 		flash = 0.09
 
 
-## Walks in from `dist` pixels outside (0 = on the spot, while something else moves the box).
-func walk_in(secs: float, dist: float = 0.0) -> void:
-	walk = secs
+## Walks in from `dist` pixels outside. The legs follow the distance, so the feet do not slide at any speed.
+func walk_in(secs: float, dist: float) -> void:
+	walk = dist
 	walk_speed = dist / secs
 
 
@@ -91,7 +93,7 @@ func _process(delta: float) -> void:
 			queue_redraw()
 		return
 	var busy := walk > 0.0 or flash > 0.0
-	walk = maxf(0.0, walk - delta)
+	walk = maxf(0.0, walk - delta * walk_speed)
 	flash = maxf(0.0, flash - delta)
 	turn = maxf(0.0, turn - delta * 55.0)
 	var p := pose
@@ -99,7 +101,9 @@ func _process(delta: float) -> void:
 	if pose_t <= 0.0:
 		pose = STAND
 	var a := (LEFT if face_left else RIGHT) + int(turn)
-	if pose == STAND and not busy and turn == 0.0:
+	if walk > 0.0:
+		a += roundi(minf(walk / (STRIDE * 3.0 * _scale()), 1.0) * SIDE) * (1 if face_left else -1)
+	elif pose == STAND and not busy and turn == 0.0:
 		a += roundi(sin(Time.get_ticks_msec() * 0.0016 + phase) * 1.4)
 	if a != angle or p != pose or busy or pose_t > 0.0:
 		angle = a
@@ -114,8 +118,8 @@ func _draw() -> void:
 	var fs := Vector2(f["fw"], f["fh"])
 	var s := _scale()
 	var at := _feet() - Vector2(f["px"], f["py"]) * s
-	at.x += walk * walk_speed * (1.0 if face_left else -1.0)
-	var row: int = STEPS[int(walk * 7.0) % 4] if walk > 0.0 else pose
+	at.x += walk * (1.0 if face_left else -1.0)
+	var row: int = STEPS[int(walk / (STRIDE * s)) % 4] if walk > 0.0 else pose
 	draw_texture_rect_region(tex, Rect2(at.round(), fs * s), Rect2(Vector2(posmod(angle, ANGLES), row) * fs, fs),
 		Color(4, 4, 4) if flash > 0.0 else Color.WHITE)
 

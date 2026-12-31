@@ -6,13 +6,16 @@ from stack import Model, rgb
 
 POSES = ["stand", "walk1", "walk2", "cast", "hit"]
 STEP = {"walk1": 1, "walk2": -1}
+STRIDE = 4      # cells a planted foot moves back per walk frame; scripts/portrait.gd moves the figure forward by the same
 
 
 def body(m, pose, lh, tz, tw, td, pants, boots, suit, sleeve, glove, arm=2):
     p = STEP.get(pose, 0)
     for s in (-1, 1):
-        o = s * p * 2
-        m.box(s, s * (tw - 1), o - 1, o + 1, 0, lh, pants)
+        o = s * p * STRIDE                       # the foot; the leg slants up to the hip
+        for z in range(lh + 1):
+            y = round(o * (1 - z / lh))
+            m.box(s, s * (tw - 1), y - 1, y + 1, z, z, pants)
         m.box(s, s * (tw - 1), o - 1, o + 2, 0, 1, boots)
         x0, x1 = s * (tw + 1), s * (tw + arm)
         if pose == "cast":                       # both arms thrust forward
