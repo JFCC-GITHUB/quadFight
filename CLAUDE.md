@@ -107,6 +107,12 @@ Gameplay changes the owner is still trying out: the whole game from the branch `
 the released game on `main` stays as it is. It saves nothing (`persistentPaths: []`), because browser storage is shared with the released game.
 Move changes from that branch into `main` only after the owner has approved them.
 
+## Wet Pixels (`.claude/skills/pixel`, `/pixel`)
+Third-party art tool (MIT, 0.2.0 alpha, from github.com/DeadInternetStudios/wet-pixels at 43d4108), installed at the owner's request; a dev tool, not part of
+the game. `PYTHONPATH=.claude/skills/pixel/scripts python3 -B -m wet_pixels doctor`. Inspect a sheet with `import --cell W H`, then `components`,
+`steady`, `proof`. Its lighting / weather stage needs Godot 4.8 (this project is on 4.7). Our art is generated: fix the generator in `tools/`, not the PNG.
+Art trial: branch `trial/pixel-art`, published at `/quadFight/lab/pixels/` in the same way as the trial page above.
+
 ## Art redesign (owner approved 2026-12-22; one PR per phase)
 1. Blocks, line-clear slices, speed test (done). `Style.draw_block(..., lid)` draws the lit top only when the cell above is empty.
 2. The 12 fighters + dark copies as baked sprite stacks standing beside the boards (done; the owner found phase 1 fast enough on iPhone).
