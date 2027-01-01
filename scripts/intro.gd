@@ -8,6 +8,7 @@ const Portrait := preload("res://scripts/portrait.gd")
 const CpuPlayer := preload("res://scripts/cpu_player.gd")
 
 const SHOW_TIME := 3.4
+const WALK_TIME := 0.8
 const PIC := 288.0  # 3 screen px per art pixel: crisp
 
 var main: Node
@@ -48,8 +49,9 @@ func _build() -> void:
 	right_pic.face_left = true
 	right_pic.size = Vector2(PIC, PIC)
 	add_child(right_pic)
-	for p in [left_pic, right_pic]:
-		p.walk_in(maxf(0.01, 0.5 - time))
+	if time < WALK_TIME:
+		for p in [left_pic, right_pic]:
+			p.walk_in(WALK_TIME - time, 330.0 * (1.0 - time / WALK_TIME))
 	_place()
 
 
@@ -65,18 +67,12 @@ func _ease(t: float) -> float:
 func _place() -> void:
 	if champion:
 		return
-	var a := _ease(time / 0.6)
-	if land:
-		left_pic.position = Vector2(lerpf(-320.0, 70.0, a), 150)
-		right_pic.position = Vector2(lerpf(980.0, 602.0, a), 150)
-	else:
-		left_pic.position = Vector2(lerpf(-320.0, 30.0, a), 150)
-		right_pic.position = Vector2(lerpf(560.0, 222.0, a), 560)
+	left_pic.position = Vector2(70, 150) if land else Vector2(30, 150)
+	right_pic.position = Vector2(602, 150) if land else Vector2(222, 560)
 
 
 func _process(delta: float) -> void:
 	time += delta
-	_place()
 	if not champion and time >= SHOW_TIME and not started:
 		started = true
 		main.show_match()

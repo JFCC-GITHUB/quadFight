@@ -4,6 +4,11 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Changed
+- Fighters walk properly when they enter: longer steps, seen from the side, and their feet no longer slide over the floor.
+- Cleaner fighters: about half of the stray light and dark pixels on them are gone.
+
 ## [1.2.0] – 2026-12-22
 ### Changed
 - **New block art:** solid blocks seen slightly from above, with a different carved mark on every kind. Cleared lines fly apart in slices.
