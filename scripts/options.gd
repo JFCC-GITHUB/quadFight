@@ -1,12 +1,12 @@
 extends Control
-## Options screen with three tabs: COLORS, SOUND, CONTROLS.
+## Options screen with five tabs: COLORS, SOUND, TOUCH, KEYS, RULES.
 ## Added as a child on top of the title screen or the paused game.
 
 const UI := preload("res://scripts/ui.gd")
 const Style := preload("res://scripts/style.gd")
 const TouchLayout := preload("res://scripts/touch_layout.gd")
 
-const TABS := ["COLORS", "SOUND", "TOUCH", "KEYS"]
+const TABS := ["COLORS", "SOUND", "TOUCH", "KEYS", "RULES"]
 const PANEL := Rect2(16, 196, 508, 640)
 
 var on_close: Callable = func(): pass
@@ -72,7 +72,7 @@ func _build_tabs() -> void:
 		var scheme := Style.BTN_PRIMARY if i == tab else Style.BTN_GLASS
 		var idx := i
 		UI.button(tab_row, TABS[i], Rect2(16 + i * (w + 8), 124, w, 56),
-			func(): _set_tab(idx), 18, scheme)
+			func(): _set_tab(idx), 17, scheme)
 
 
 func _set_tab(i: int) -> void:
@@ -93,6 +93,7 @@ func _build_tab() -> void:
 		1: _build_sound()
 		2: _build_controls()
 		3: _build_keys()
+		4: _build_rules()
 	queue_redraw()
 
 
@@ -300,6 +301,31 @@ func _build_keys() -> void:
 		listening = []
 		Settings.reset_keys()
 		_rebuild_soon(), 20, Style.BTN_GLASS)
+
+
+# ---------------------------------------------------------------- RULES
+
+const RULES := [
+	["marks", "GARBAGE MARKS", "垃圾落點預告", "Shows where garbage will land and warns of a special attack.", "標出垃圾方塊會落在哪裡，大招要來時提醒。"],
+	["comeback", "COMEBACK", "逆轉機會", "A much higher stack sends 1-3 extra blocks. Same for both sides.", "疊得比對手高很多時，消行多送 1 到 3 格，雙方相同。"],
+	["near", "SO CLOSE", "差一點", "After a loss, shows how close you were to winning.", "輸的時候顯示離贏還差多少。"],
+]
+
+
+func _build_rules() -> void:
+	_caption("EXTRA RULES FOR VS FIGHTS  對戰規則", 214)
+	var y := 252.0
+	for r in RULES:
+		var on: bool = Settings.rules[r[0]]
+		UI.label(content, r[1], Rect2(32, y, 340, 34), 24, Style.TEXT, HORIZONTAL_ALIGNMENT_LEFT, Style.FONT_DISPLAY)
+		UI.label(content, r[2], Rect2(32, y + 34, 340, 26), 19, Style.GOLD, HORIZONTAL_ALIGNMENT_LEFT, Style.FONT_BOLD)
+		UI.button(content, "ON" if on else "OFF", Rect2(388, y, 120, 56),
+			func():
+				Settings.rules[r[0]] = not on
+				_rebuild_soon(), 22, Style.BTN_PRIMARY if on else Style.BTN_GLASS)
+		UI.label(content, r[3], Rect2(32, y + 66, 476, 26), 17, Style.MUTED, HORIZONTAL_ALIGNMENT_LEFT, Style.FONT_SEMI)
+		UI.label(content, r[4], Rect2(32, y + 92, 476, 26), 16, Style.MUTED, HORIZONTAL_ALIGNMENT_LEFT, Style.FONT_SEMI)
+		y += 148.0
 
 
 func _input(event: InputEvent) -> void:

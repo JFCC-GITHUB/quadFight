@@ -35,6 +35,7 @@ var pos := Vector2i.ZERO
 var lines := 0
 var combo := 0
 var incoming := 0   # garbage blocks waiting to drop on this board
+var inc_cols: Array = []   # the column each of them will fall on (set by the game screen when the attack arrives)
 var special_in: Array = []   # special attacks (character ids) waiting to land on this board
 var alive := true
 
@@ -353,8 +354,9 @@ func apply_incoming() -> void:
 		return
 	var n := incoming
 	incoming = 0
-	for i in n:
-		var x := rng.randi_range(0, COLS - 1)
+	var cols := inc_cols
+	inc_cols = []
+	for x: int in cols:
 		var top := ROWS
 		for yy in ROWS:
 			if board[yy][x] != -1:

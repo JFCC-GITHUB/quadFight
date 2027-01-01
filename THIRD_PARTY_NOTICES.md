@@ -18,11 +18,12 @@ under their own permissive licences. Their copyright notices and licence texts a
 Help → About Godot → Third-party Licenses and at <https://godotengine.org/license/>. All release archives include the `licenses/` folder.
 
 ## Fonts (SIL Open Font License 1.1)
-Unmodified fonts from Google Fonts, in `assets/fonts/` with their licence texts:
+Fonts from Google Fonts, in `assets/fonts/` with their licence texts:
 - **Russo One** – Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo". (`OFL-RussoOne.txt`)
 - **Rajdhani** – Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com). (`OFL-Rajdhani.txt`)
+- **Noto Sans TC** – Copyright 2014-2021 Adobe, with Reserved Font Name "Source". A subset with only the characters the game uses, one weight. (`OFL-NotoSansTC.txt`)
 
-The fonts are embedded in the game unmodified and are not sold on their own. OFL 1.1: <https://openfontlicense.org>
+The first two fonts are embedded in the game unmodified; none are sold on their own. OFL 1.1: <https://openfontlicense.org>
 
 ## Music and sound
 All music is original, composed and synthesized for this project with `tools/gen_music.py` and `tools/gen_themes.py`

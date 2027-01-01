@@ -5,6 +5,8 @@ const FONT_DISPLAY := preload("res://assets/fonts/RussoOne-Regular.ttf")
 const FONT_BOLD := preload("res://assets/fonts/Rajdhani-Bold.ttf")
 const FONT_SEMI := preload("res://assets/fonts/Rajdhani-SemiBold.ttf")
 
+const FONT_ZH := preload("res://assets/fonts/NotoSansTC-subset.ttf")  # only the characters the game uses
+
 const LOGO := preload("res://assets/logo.png")
 const SlabBox := preload("res://scripts/slab_box.gd")
 const ICONS := {
@@ -60,6 +62,11 @@ const BTN_SNES_B := [Color("f2c230"), "wood"]
 const BTN_SNES_X := [Color("4668c0"), "wood"]
 const BTN_SNES_Y := [Color("6cb844"), "wood"]
 const BTN_DANGER := [Color("8e2f3c"), "wood"]
+
+static func _static_init() -> void:
+	for f: FontFile in [FONT_DISPLAY, FONT_BOLD, FONT_SEMI]:
+		f.fallbacks = [FONT_ZH]
+
 
 static var _label_font: FontVariation
 static var _data := {}
