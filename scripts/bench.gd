@@ -55,7 +55,8 @@ func _load() -> void:
 	_begin_clear([16, 17, 18, 19])
 	clear_rows = []   # keep the rows: the full board and the flying slices are drawn together
 	state = State.PLAYING
-	incoming = 0
+	inc_cols = range(COLS) if Settings.rules["marks"] else []   # a full row of landing marks when that rule is on
+	incoming = inc_cols.size()
 	_play_fx(Characters.fx_hit(char_id), Rect2(BOARD_POS.x, BOARD_POS.y + ROWS * CELL - 262.0, 300, 300), 18.0)
 	player_portrait.act(Portrait.HIT, 0.5)
 

@@ -17,11 +17,12 @@ Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 也可在編輯器的「說明 → 關於 Godot → 第三方授權」或 <https://godotengine.org/license/> 查閱。所有發行壓縮檔都附有 `licenses/` 資料夾。
 
 ## 字型（SIL Open Font License 1.1）
-來自 Google Fonts 的未修改字型，連同授權文件放在 `assets/fonts/`：
+來自 Google Fonts 的字型，連同授權文件放在 `assets/fonts/`：
 - **Russo One** – Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru)，保留字型名稱「Russo」。（`OFL-RussoOne.txt`）
 - **Rajdhani** – Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com)。（`OFL-Rajdhani.txt`）
+- **Noto Sans TC** – Copyright 2014-2021 Adobe，保留字型名稱「Source」。只取遊戲用到的字、單一字重。（`OFL-NotoSansTC.txt`）
 
-字型以未修改狀態內嵌於遊戲中，且不單獨販售。OFL 1.1：<https://openfontlicense.org>
+前兩套字型以未修改狀態內嵌於遊戲中；全部都不單獨販售。OFL 1.1：<https://openfontlicense.org>
 
 ## 音樂與音效
 所有音樂皆為本專案原創，由 `tools/gen_music.py` 與 `tools/gen_themes.py` 作曲並合成

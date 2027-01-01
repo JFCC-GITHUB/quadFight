@@ -31,6 +31,8 @@ var layout := "snes"  # "snes" | "classic" | "thumbs"
 var swap_sides := false
 var move_speed := 1      # 0 slow, 1 normal, 2 fast
 var ghost := true
+## Optional VS rules (Options -> RULES), all off by default: landing marks of garbage, comeback help, near-miss line.
+var rules := {"marks": false, "comeback": false, "near": false}
 var control_mode := "auto"  # "auto" | "touch" | "keys": on-screen buttons or keyboard hints
 var keys := {}  # action -> [3 physical keycodes] overriding DEFAULT_KEYS
 # VS CPU
@@ -69,6 +71,8 @@ func _ready() -> void:
 	swap_sides = cfg.get_value("controls", "swap_sides", swap_sides)
 	move_speed = clampi(cfg.get_value("controls", "move_speed", move_speed), 0, 2)
 	ghost = cfg.get_value("controls", "ghost", ghost)
+	for r in rules:
+		rules[r] = bool(cfg.get_value("rules", r, rules[r]))
 	vs_level = clampi(cfg.get_value("vs", "level", vs_level), 1, MAX_LEVEL)
 	vs_cpu_char = cfg.get_value("vs", "cpu_char", vs_cpu_char)
 	cpu_special = clampi(cfg.get_value("vs", "cpu_special", cpu_special), 0, 2)
@@ -181,6 +185,8 @@ func save() -> void:
 	cfg.set_value("controls", "swap_sides", swap_sides)
 	cfg.set_value("controls", "move_speed", move_speed)
 	cfg.set_value("controls", "ghost", ghost)
+	for r in rules:
+		cfg.set_value("rules", r, rules[r])
 	cfg.set_value("vs", "level", vs_level)
 	cfg.set_value("vs", "cpu_char", vs_cpu_char)
 	cfg.set_value("vs", "cpu_special", cpu_special)

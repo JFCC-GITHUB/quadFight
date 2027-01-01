@@ -95,6 +95,9 @@ with their OFL.txt kept beside them in `assets/fonts/`.
   `Settings.keys` / `DEFAULT_KEYS`, applied to the InputMap by `Settings.apply_keys()`. In VS the CPU panel (`cpu_rect`,
   screen coordinates, never scaled) is larger on computers / in landscape.
 - SFX have two styles (`arcade`, `soft`) built lazily in `sfx.gd`; all sound names must exist in both banks.
+- Optional VS rules (`Settings.rules`, OPTIONS -> RULES, all off by default): `marks` (`_draw_marks`: garbage columns are fixed in `inc_cols` when an
+  attack arrives, for both boards), `comeback` (`comeback()`: 0-3 extra attack blocks for the clearly higher stack), `near` (`_near_miss()` on a lost
+  result card). Chinese text uses `assets/fonts/NotoSansTC-subset.ttf` (fallback set in `style.gd`): run `tools/gen_font.py` after adding characters.
 - Colour themes and backgrounds are defined ONLY in `tools/gen_assets.py` (`THEMES`, `BACKGROUNDS`).
   It writes `assets/blocks/blocks.png` (ONE atlas for all themes, so a board is one draw batch; regions in `style.gd` `_block_src`), `assets/bg_<id>.png` and `assets/themes.json`;
   `style.gd` reads the JSON at runtime. To add a theme or background, add it there and re-run the script.
@@ -105,7 +108,7 @@ Test page for the sprite-stack redesign (look of html5Ninja's `/lab/`): a separa
 `lab/lab.gd` shows them (SHOW / FIGHT / BENCH). `deploy-web.yml` exports `lab.pck`; the page reuses the game's engine (`../index.js|wasm`).
 
 ## Trial page (`lab/trial/`, published at `/quadFight/lab/trial/`)
-Gameplay changes the owner is still trying out: the whole game from the branch `trial/game-tricks` (the commit is pinned in `deploy-web.yml`), so
+The three ideas tried here are in the game since 2027-01-01 as optional rules. The page still shows the trial: the whole game from the branch `trial/game-tricks` (the commit is pinned in `deploy-web.yml`), so
 the released game on `main` stays as it is. It saves nothing (`persistentPaths: []`), because browser storage is shared with the released game.
 Move changes from that branch into `main` only after the owner has approved them.
 
