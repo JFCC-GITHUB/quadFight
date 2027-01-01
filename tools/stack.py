@@ -44,8 +44,8 @@ class Model:
         out[..., 3] = (self.c > 0) * 255
         return Image.fromarray(np.concatenate(list(out), axis=1))
 
-    def frame(self, theta):
-        """One rotation as an RGBA array, plus the anchor (the ground point under the model)."""
+    def frame(self, theta, smooth=False):
+        """One rotation as an RGBA array, plus the anchor (the ground point under the model). smooth: see calm()."""
         s, cz = math.sin(ELEV), math.cos(ELEV)
         r = math.ceil(math.hypot(self.w, self.l) / 2)
         fw, fh = 2 * r + 3, math.ceil(2 * r * s + self.h * cz) + 4
@@ -57,8 +57,9 @@ class Model:
         ny = e[1:-1, 2:, 1:-1].astype(int) - e[1:-1, :-2, 1:-1]
         lit = -0.7 * (nx * ct - ny * st) + 0.7 * (nx * st + ny * ct)
         base = self.pal[self.c]
-        tone = np.where((lit > -0.1)[..., None], base, base * 0.6 + np.array([13, 8, 41]) * 0.4)
-        tone = np.where(e[2:, 1:-1, 1:-1][..., None], base * 0.8 + 51, tone)
+        tones = np.stack([base, base * 0.6 + np.array([13, 8, 41]) * 0.4, base * 0.8 + 51])    # side in the light, in the dark, top
+        kind = np.where(e[2:, 1:-1, 1:-1], 2, np.where(lit > -0.1, 0, 1))
+        cell = np.full((fh, fw, 4), -1)         # which voxel each pixel shows: tone, z, y, x
         img = np.zeros((fh, fw, 4), np.uint8)
         yy, xx = np.mgrid[0:fh, 0:fw]
         dx = xx + 0.5 - ax
@@ -68,8 +69,13 @@ class Model:
             k = np.floor(-st * dx + ct * dy + self.l / 2).astype(int)
             ok = (i >= 0) & (k >= 0) & (i < self.w) & (k < self.l)
             ok[ok] = self.c[z][k[ok], i[ok]] > 0
-            img[ok, :3] = tone[z][k[ok], i[ok]]
-            img[ok, 3] = 255
+            cell[ok] = np.stack([kind[z][k[ok], i[ok]], np.full(ok.sum(), z), k[ok], i[ok]], axis=1)
+        t, z, k, i = cell[cell[..., 0] >= 0].T
+        on = cell[..., 0] >= 0
+        if smooth:
+            t = calm(cell[..., 0], np.where(on, self.c[cell[..., 1], cell[..., 2], cell[..., 3]], 0))[on]
+        img[on, :3] = tones[t, z, k, i]
+        img[on, 3] = 255
         a = np.pad(img[..., 3] > 0, 1)
         edge = (a[:-2, 1:-1] | a[2:, 1:-1] | a[1:-1, :-2] | a[1:-1, 2:]) & ~a[1:-1, 1:-1]
         img[edge] = (*OUTLINE, 255)
@@ -79,10 +85,22 @@ class Model:
         return img, ax, ay
 
 
+def calm(tone, mat):
+    """Removes single-pixel light / dark noise: a pixel whose tone no neighbour of the same material shares takes the tone most of
+    those neighbours have. Materials never change, so eyes, seams and other one-pixel details stay."""
+    for _ in range(2):
+        t, m = np.pad(tone, 1, constant_values=-1), np.pad(mat, 1)
+        near = np.stack([np.where(np.roll(m, d, a) == m, np.roll(t, d, a), -1)[1:-1, 1:-1] for a in (0, 1) for d in (1, -1)])
+        votes = np.stack([(near == v).sum(axis=0) for v in range(3)])
+        lone = (tone >= 0) & (np.take_along_axis(votes, np.maximum(tone, 0)[None], 0)[0] == 0) & (votes.sum(axis=0) >= 2)
+        tone = np.where(lone, votes.argmax(axis=0), tone)
+    return tone
+
+
 def atlas(poses):
     """Columns = angles, rows = poses, every frame cropped to the box they all fit in. Returns the image and its frame size
     and anchor (px, py = the ground point under the figure)."""
-    frames = [[m.frame(math.tau * a / ANGLES) for a in range(ANGLES)] for m in poses]
+    frames = [[m.frame(math.tau * a / ANGLES, smooth=True) for a in range(ANGLES)] for m in poses]
     _, ax, ay = frames[0][0]
     grid = np.array([[f[0] for f in row] for row in frames])
     used = grid[..., 3].any(axis=(0, 1))
