@@ -164,3 +164,18 @@ plays one instead of the chosen style (used by TOURNAMENT fights, `game.gd`).
   title, "Made in Taiwan 🇹🇼 · 台灣製作 🇹🇼" footer; keep the official PolyForm `LICENSE` text unchanged). Update both when one changes.
 - Legal: PolyForm Noncommercial 1.0.0 (since v1.0.1; v1.0.0 was MIT) + `THIRD_PARTY_NOTICES*` (Godot texts in `licenses/godot/`), `PRIVACY*` (no network code, local data only: re-check if that changes),
   "Tetris" trademark disclaimer. No third-party trademarks, art, audio or melodies.
+
+## Shared skills (in the owner's Claude account)
+
+Load the one that fits before starting. If a session does not have them, carry on without. They add no permission: where a skill and this file differ, this file wins, above all on merging and releasing.
+
+- `pixel-art-pipeline`: making, changing or checking pixel art, effects, icons or pixel text.
+- `web-game-tuning`: feel, difficulty, touch controls, portrait / landscape layout, frame rate, adding a new way to play.
+- `game-trial-release`: before putting up a trial page, merging, releasing or reporting to the owner.
+
+## Settled choices (do not change unless the owner asks)
+
+- The dojo look (fighters, blocks, effects, backgrounds, interface) is approved and complete. Night dojo is the default background.
+- The three optional VS rules stay separate switches, off by default and remembered. With all of them off the game plays exactly as before.
+- Speed to hold, from the SPEED TEST on the owner's iPhone (v1.2.0, 2026-12-22): 57 fps average, 52 in the slowest second, 91 ms longest frame. The owner accepted this; below 55 average needs work.
+- Merging to `main` updates the live web game at once, so never mix a change the owner has not decided on into another one.
