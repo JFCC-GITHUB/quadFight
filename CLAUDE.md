@@ -112,6 +112,9 @@ The three ideas tried here are in the game since 2027-01-01 as optional rules. T
 the released game on `main` stays as it is. It saves nothing (`persistentPaths: []`), because browser storage is shared with the released game.
 Move changes from that branch into `main` only after the owner has approved them.
 
+Touch control trial: branch `trial/drag-controls`, published at `/quadFight/lab/drag/` in the same way: a "drag" touch layout (default there) and two
+fixes for held buttons (pressed during a line clear, slid off and back). Not in the released game until the owner has approved it.
+
 ## Wet Pixels (`.claude/skills/pixel`, `/pixel`)
 Third-party art tool (MIT, 0.2.0 alpha, from github.com/DeadInternetStudios/wet-pixels at 43d4108), installed at the owner's request; a dev tool, not part of
 the game. `PYTHONPATH=.claude/skills/pixel/scripts python3 -B -m wet_pixels doctor`. Inspect a sheet with `import --cell W H`, then `components`,
