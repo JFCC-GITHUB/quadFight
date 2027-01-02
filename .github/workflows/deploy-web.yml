@@ -76,6 +76,20 @@ jobs:
           godot --headless --path pixels --export-pack "Web" "$PWD/build/web/lab/pixels/trial.pck"
           cp lab/trial/index.html build/web/lab/pixels/
           test -s build/web/lab/pixels/trial.pck
+      # The touch control trial (/lab/drag/) from the trial/drag-controls branch, same rules as the trial page above.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: 61a0ab76362b3ff8a409a5ca0bef3567da7cd4f5
+          path: drag
+      - name: Add the touch control trial page (/lab/drag/)
+        continue-on-error: true
+        run: |
+          mkdir -p build/web/lab/drag
+          godot --headless --path drag --import || true
+          godot --headless --path drag --export-pack "Web" "$PWD/build/web/lab/drag/trial.pck"
+          cp lab/trial/index.html build/web/lab/drag/
+          test -s build/web/lab/drag/trial.pck
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
