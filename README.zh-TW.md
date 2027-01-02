@@ -67,7 +67,7 @@ Get-FileHash QuadFight-*.zip         # Windows PowerShell，再與檔案內容�
 - **COLORS**：方塊配色 4 種（Dojo / Neon / Pastel / Colorblind）、背景 3 種（Night / Dusk / Day）
 - **SOUND**：音效、音樂各自的開關與音量；音效風格 2 種（Arcade / Soft & Relaxed 柔和）；音樂風格 7 種（Super Robot 熱血機器人動畫風〔預設〕/ Chiptune / Synthwave / Chill / Lo-fi Cafe / Bossa Breeze / Music Box），按箭頭即可試聽
 - **RULES**：對戰的三個選用規則，預設全部關閉：GARBAGE MARKS（垃圾落點預告）、COMEBACK（逆轉機會：疊得高很多的一方多送攻擊）、SO CLOSE（差一點：顯示離贏多近）
-- **CONTROLS / KEYS**：觸控版型（Classic / Thumbs）、左右手對調、長按移動速度、落點預覽開關、按鍵自訂
+- **CONTROLS / KEYS**：觸控版型（Drag / Gamepad / Classic / Thumbs）、左右手對調、移動速度、落點預覽開關、按鍵自訂
 - 設定儲存在本機（網頁版存在瀏覽器儲存空間），下次開啟自動套用
 
 ## 美術與音樂

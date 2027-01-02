@@ -71,7 +71,7 @@ Keys are rebindable in OPTIONS → KEYS.
 - **SOUND** – separate on/off and volume for sound and music; 2 sound styles (Arcade / Soft & Relaxed); 7 original music styles
   (Super Robot [default] / Chiptune / Synthwave / Chill / Lo-fi Cafe / Bossa Breeze / Music Box).
 - **RULES** – three optional rules for VS fights, all off at first: GARBAGE MARKS (shows where garbage will land), COMEBACK (a much higher stack sends extra blocks), SO CLOSE (how near you were to winning).
-- **CONTROLS / KEYS** – touch layout (Classic / Thumbs), hand swap, key-repeat speed, ghost piece, key bindings.
+- **CONTROLS / KEYS** – touch layout (Drag / Gamepad / Classic / Thumbs), hand swap, move speed, ghost piece, key bindings.
 - Settings are saved locally (browser storage on the web) and applied on the next start.
 
 ## Art and music

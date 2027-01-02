@@ -4,6 +4,7 @@ extends Node
 const PATH := "user://settings.cfg"
 const DAS := [0.17, 0.13, 0.09]  # delay before auto-repeat: slow / normal / fast
 const ARR := [0.05, 0.035, 0.02]  # auto-repeat interval
+const DRAG := [32.0, 26.0, 20.0]  # "drag" touch layout: finger travel per column (540 units = the width of an upright screen)
 const KEY_SLOTS := 3
 const MAX_LEVEL := 20  # CPU levels
 ## Rebindable keyboard actions: [action, label].
@@ -27,7 +28,7 @@ var sfx_style := "arcade"   # "arcade" | "soft"
 var theme := "dojo"
 var background := "night"
 # Controls
-var layout := "snes"  # "snes" | "classic" | "thumbs"
+var layout := "drag"  # "snes" | "classic" | "thumbs" | "drag"
 var swap_sides := false
 var move_speed := 1      # 0 slow, 1 normal, 2 fast
 var ghost := true
@@ -67,7 +68,8 @@ func _ready() -> void:
 			var v = cfg.get_value("keys", a[0])
 			if v is Array and v.size() == KEY_SLOTS:
 				keys[a[0]] = v
-	layout = cfg.get_value("controls", "layout", layout)
+	if cfg.has_section_key("controls", "drag_seen"):  # missing in files from before "drag" became the default: switch those once
+		layout = cfg.get_value("controls", "layout", layout)
 	swap_sides = cfg.get_value("controls", "swap_sides", swap_sides)
 	move_speed = clampi(cfg.get_value("controls", "move_speed", move_speed), 0, 2)
 	ghost = cfg.get_value("controls", "ghost", ghost)
@@ -182,6 +184,7 @@ func save() -> void:
 	for a in keys:
 		cfg.set_value("keys", a, keys[a])
 	cfg.set_value("controls", "layout", layout)
+	cfg.set_value("controls", "drag_seen", true)
 	cfg.set_value("controls", "swap_sides", swap_sides)
 	cfg.set_value("controls", "move_speed", move_speed)
 	cfg.set_value("controls", "ghost", ghost)

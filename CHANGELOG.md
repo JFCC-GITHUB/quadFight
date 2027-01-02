@@ -6,11 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 ### Changed
+- **Touch controls: DRAG is the new default.** Drag anywhere on the left half of the screen to move the piece, pull down for a soft drop; big buttons on the right. Existing players are switched once; the button layouts are still in OPTIONS → TOUCH.
 - Fighters walk properly when they enter: longer steps, seen from the side, and their feet no longer slide over the floor.
 - Cleaner fighters: about half of the stray light and dark pixels on them are gone.
 
 ### Added
 - **OPTIONS → RULES:** three optional rules for VS fights, all off by default: GARBAGE MARKS, COMEBACK and SO CLOSE.
+
+### Fixed
+- Touch: a direction pressed during a line clear was ignored until pressed again.
+- Touch: sliding off a held button and back did not resume moving.
 
 ## [1.2.0] – 2026-12-22
 ### Changed

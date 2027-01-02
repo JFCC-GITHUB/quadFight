@@ -113,7 +113,7 @@ the released game on `main` stays as it is. It saves nothing (`persistentPaths: 
 Move changes from that branch into `main` only after the owner has approved them.
 
 Touch control trial: branch `trial/drag-controls`, published at `/quadFight/lab/drag/` in the same way: a "drag" touch layout (default there) and two
-fixes for held buttons (pressed during a line clear, slid off and back). Not in the released game until the owner has approved it.
+fixes for held buttons (pressed during a line clear, slid off and back). In the released game since 2027-01-02.
 
 ## Wet Pixels (`.claude/skills/pixel`, `/pixel`)
 Third-party art tool (MIT, 0.2.0 alpha, from github.com/DeadInternetStudios/wet-pixels at 43d4108), installed at the owner's request; a dev tool, not part of
@@ -181,4 +181,7 @@ Load the one that fits before starting. If a session does not have them, carry o
 - The dojo look (fighters, blocks, effects, backgrounds, interface) is approved and complete. Night dojo is the default background.
 - The three optional VS rules stay separate switches, off by default and remembered. With all of them off the game plays exactly as before.
 - Speed to hold, from the SPEED TEST on the owner's iPhone (v1.2.0, 2026-12-22): 57 fps average, 52 in the slowest second, 91 ms longest frame. The owner accepted this; below 55 average needs work.
+- Touch: the "drag" layout is the default on touch screens (owner, 2027-01-02, after trying it on a phone), with a travel per column of `Settings.DRAG`
+  [32, 26, 20] and the middle one as default; he called the distance just right. The three button layouts stay selectable. Settings files from before
+  are switched to it once (`drag_seen`).
 - Merging to `main` updates the live web game at once, so never mix a change the owner has not decided on into another one.
