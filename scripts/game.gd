@@ -135,6 +135,9 @@ var arr := 0.035
 # Touch buttons: name, label, rect, repeatable (held) or one-shot.
 var touch_buttons: Array = []
 var touch_map := {} # touch index -> button name
+var fingers := {}   # touches that began on a held button: they work again after sliding off it and back
+var drag := {}      # "drag" layout: the moving finger {i: touch index, from: where the next column is measured from, at: where it is}
+const PULL := 60.0  # dragging this far down without moving a column = soft drop
 var soft_lock := false  # soft drop held through a lock: ignored until released, so it can't slam the next piece
 
 
@@ -266,7 +269,7 @@ func _apply_settings() -> void:
 		_btn_styles[b["rect"].position] = [Style.button_box(b["scheme"], false, b["radius"]), Style.button_box(b["scheme"], true, b["radius"])]
 	das = Settings.DAS[Settings.move_speed]
 	arr = Settings.ARR[Settings.move_speed]
-	touch_map.clear()
+	_release_touches()
 
 
 func _empty_row() -> Array:
@@ -277,6 +280,12 @@ func _empty_row() -> Array:
 
 
 # ---------------------------------------------------------------- input
+
+func _release_touches() -> void:
+	touch_map.clear()   # shared with player 2: never replace it
+	fingers.clear()
+	drag = {}
+
 
 func _held(action: String) -> bool:
 	return Input.is_action_pressed(act + action) or touch_map.values().has(action)
@@ -333,6 +342,8 @@ func _button_at(p: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := TOUCH_SLOP
 	for b in touch_buttons:
+		if b["name"] == "drag":
+			continue
 		if b.has("half") and int(p.x >= 480.0) != b["half"]:
 			continue  # never snap to the other player's buttons
 		var r: Rect2 = b["rect"]
@@ -366,9 +377,15 @@ func _touch(event: InputEventScreenTouch) -> void:
 		if (PAUSE_RECT_2P if two_p else PAUSE_RECT).has_point(event.position) and state != State.OVER:
 			_toggle_pause()
 			return
+		if _in_drag_area(event.position):
+			if drag.is_empty() and (state == State.PLAYING or state == State.CLEARING):
+				drag = {"i": event.index, "from": event.position, "at": event.position}
+			return
 		var b := _button_at(event.position)
 		if b.is_empty():
 			return
+		if b["held"]:
+			fingers[event.index] = true
 		if b["name"].begins_with("p2:"):  # player 2 keeps playing while player 1's lines clear
 			if state == State.PLAYING or state == State.CLEARING:
 				if b["held"]:
@@ -376,6 +393,8 @@ func _touch(event: InputEventScreenTouch) -> void:
 				else:
 					cpu.press(b["name"].substr(3))
 			return
+		if state == State.CLEARING and b["held"]:   # remembered: the next piece moves as soon as it appears
+			touch_map[event.index] = b["name"]
 		if state != State.PLAYING:
 			return
 		if b["held"]:
@@ -389,16 +408,62 @@ func _touch(event: InputEventScreenTouch) -> void:
 			_one_shot(b["name"])
 	else:
 		touch_map.erase(event.index)
+		fingers.erase(event.index)
+		if drag.get("i", -1) == event.index:
+			drag = {}
 
 
 func _drag(event: InputEventScreenDrag) -> void:
-	if (state != State.PLAYING and state != State.CLEARING) or not touch_map.has(event.index):
+	if state != State.PLAYING and state != State.CLEARING:
+		return
+	if drag.get("i", -1) == event.index:
+		drag["at"] = event.position
+		if state == State.PLAYING:
+			_drag_apply()
+		return
+	if not fingers.has(event.index):
 		return
 	var b := _button_at(event.position)
 	if b.is_empty():
 		touch_map.erase(event.index)
 	elif b["held"]:
 		touch_map[event.index] = b["name"]
+
+
+## The half of the screen (upright and sideways) where the drag picture is, except the buttons of the other hand.
+func _in_drag_area(p: Vector2) -> bool:
+	for b in touch_buttons:
+		if b["name"] == "drag":
+			return (p.x < size.x * 0.5) == (b["rect"].get_center().x < size.x * 0.5)
+	return false
+
+
+## Turns the finger's travel into columns. Travel during a line clear is kept and used by the next piece; at a wall the rest is
+## dropped, so turning back answers at once. Every column moved restarts the pull for the soft drop, so a slanted drag never drops.
+func _drag_apply() -> void:
+	if drag.is_empty():
+		return
+	var step: float = Settings.DRAG[Settings.move_speed]
+	var at: Vector2 = drag["at"]
+	var from: Vector2 = drag["from"]
+	while absf(at.x - from.x) >= step:
+		var dir := signi(int(at.x - from.x))
+		from = Vector2(from.x + dir * step, at.y)
+		touch_map.erase(drag["i"])
+		if not _move(dir):
+			from.x = at.x
+	if touch_map.has(drag["i"]):   # dropping: `from` follows the lowest point, going back up stops it
+		if at.y < from.y - PULL * 0.4:
+			touch_map.erase(drag["i"])
+			from.y = at.y
+		else:
+			from.y = maxf(from.y, at.y)
+	elif at.y - from.y >= PULL:
+		touch_map[drag["i"]] = "soft_drop"
+		from.y = at.y
+	else:
+		from.y = minf(from.y, at.y)
+	drag["from"] = from
 
 
 func _one_shot(action: String) -> void:
@@ -433,6 +498,7 @@ func _process(delta: float) -> void:
 	_update_effects(delta)
 	match state:
 		State.PLAYING:
+			_drag_apply()
 			_update_horizontal(delta)
 			_update_gravity(delta)
 		State.CLEARING:
@@ -949,7 +1015,7 @@ func _vs_end(won: bool) -> void:
 	if state == State.OVER:
 		return
 	state = State.OVER
-	touch_map.clear()
+	_release_touches()
 	Sfx.stop_music()
 	Sfx.play("win" if won else "lose")
 	_shake(0.4, 6.0)
@@ -1060,7 +1126,7 @@ func _toggle_pause() -> void:
 	if state == State.PLAYING or state == State.CLEARING:
 		paused_from = state
 		state = State.PAUSED
-		touch_map.clear()
+		_release_touches()
 		Sfx.pause_music(true)
 		var c := _open_overlay(Rect2(70, 250, 400, 440))
 		UI.label(c, "PAUSED", Rect2(0, 30, 400, 70), 44, Style.TEXT, HORIZONTAL_ALIGNMENT_CENTER, Style.FONT_DISPLAY)
@@ -1095,7 +1161,7 @@ func _game_over() -> void:
 	state = State.OVER
 	over_at = time
 	last_est = _finish_record()
-	touch_map.clear()
+	_release_touches()
 	Sfx.stop_music()
 	Sfx.play("gameover")
 	_shake(0.4, 6.0)
@@ -1612,6 +1678,9 @@ func _draw_touch_buttons() -> void:
 	for b in touch_buttons:
 		var pressed: bool = down.has(b["name"]) or (playing and InputMap.has_action(b["name"]) and Input.is_action_pressed(b["name"]))
 		var r: Rect2 = b["rect"]
+		if b["name"] == "drag":
+			TouchLayout.draw_drag(self, r, 52.0, 1.0 if not drag.is_empty() else 0.6)
+			continue
 		draw_style_box(_btn_styles[b["rect"].position][1 if pressed else 0], r)
 		var center := r.get_center() + Vector2(0, 3 if pressed else -2)
 		Style.draw_icon(self, b["icon"], center, 46.0, Color(1, 1, 1, 1.0 if playing else 0.5))

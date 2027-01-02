@@ -4,6 +4,7 @@ extends Node
 const PATH := "user://settings.cfg"
 const DAS := [0.17, 0.13, 0.09]  # delay before auto-repeat: slow / normal / fast
 const ARR := [0.05, 0.035, 0.02]  # auto-repeat interval
+const DRAG := [32.0, 26.0, 20.0]  # "drag" touch layout: finger travel per column (540 units = the width of an upright screen)
 const KEY_SLOTS := 3
 const MAX_LEVEL := 20  # CPU levels
 ## Rebindable keyboard actions: [action, label].
@@ -27,7 +28,7 @@ var sfx_style := "arcade"   # "arcade" | "soft"
 var theme := "dojo"
 var background := "night"
 # Controls
-var layout := "snes"  # "snes" | "classic" | "thumbs"
+var layout := "drag"  # "snes" | "classic" | "thumbs" | "drag"; trial: the released game starts with "snes"
 var swap_sides := false
 var move_speed := 1      # 0 slow, 1 normal, 2 fast
 var ghost := true
