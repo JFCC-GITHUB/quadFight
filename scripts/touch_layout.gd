@@ -4,7 +4,7 @@ extends RefCounted
 const Style := preload("res://scripts/style.gd")
 
 const SWAP_SHIFT := 264.0
-const LAYOUTS := ["snes", "classic", "thumbs"]
+const LAYOUTS := ["snes", "classic", "thumbs", "drag"]
 
 
 ## Returns [{name, icon, rect, held, scheme}] for the given layout.
@@ -34,6 +34,13 @@ static func buttons(layout: String, swap_sides: bool, landscape: bool = false) -
 			_b("rotate_cw", "rotate", 406, 732, 122, 100, false, Style.BTN_ACCENT, 1),
 			_b("hold", "hold", 276, 842, 122, 100, false, g, 1),
 			_b("hard_drop", "drop", 406, 842, 122, 100, false, Style.BTN_PRIMARY, 1),
+		]
+	elif layout == "drag":  # "drag" is only a picture: the whole half of the screen it is in takes the finger (game.gd _drag_apply)
+		list = [
+			_b("drag", "", 12, 732, 252, 214, true, g, 0),
+			_b("rotate_cw", "rotate", 276, 732, 252, 104, false, Style.BTN_ACCENT, 1),
+			_b("hard_drop", "drop", 276, 846, 156, 100, false, Style.BTN_PRIMARY, 1),
+			_b("hold", "hold", 442, 846, 86, 100, false, g, 1),
 		]
 	else:
 		list = [
@@ -82,6 +89,15 @@ static func two_player() -> Array:
 			b["half"] = half
 		list.append_array(row)
 	return list
+
+
+## The picture of the drag area: arrows for moving, a fainter one for pulling down.
+static func draw_drag(ci: CanvasItem, r: Rect2, icon: float, alpha: float) -> void:
+	ci.draw_style_box(Style.panel_box(Color(0, 0, 0, 0.2), 16, Color(1, 1, 1, 0.16 * alpha)), r)
+	var c := r.get_center() - Vector2(0, r.size.y * 0.12)
+	Style.draw_icon(ci, "left", c - Vector2(r.size.x * 0.28, 0), icon, Color(1, 1, 1, alpha))
+	Style.draw_icon(ci, "right", c + Vector2(r.size.x * 0.28, 0), icon, Color(1, 1, 1, alpha))
+	Style.draw_icon(ci, "down", c + Vector2(0, r.size.y * 0.3), icon * 0.8, Color(1, 1, 1, alpha * 0.6))
 
 
 static func _b(name: String, icon: String, x: float, y: float, w: float, h: float,

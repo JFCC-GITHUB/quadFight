@@ -263,12 +263,12 @@ func _slider(rect: Rect2, value: float) -> HSlider:
 
 func _build_controls() -> void:
 	_caption("TOUCH LAYOUT", 214)
-	_segment(242, ["GAMEPAD", "CLASSIC", "THUMBS"], TouchLayout.LAYOUTS.find(Settings.layout),
+	_segment(242, ["GAMEPAD", "CLASSIC", "THUMBS", "DRAG"], TouchLayout.LAYOUTS.find(Settings.layout),
 		func(i): Settings.layout = TouchLayout.LAYOUTS[i])
 	_caption("HANDS  (move buttons on the left or right)", 318)
 	_segment(346, ["MOVE LEFT", "MOVE RIGHT"], 1 if Settings.swap_sides else 0,
 		func(i): Settings.swap_sides = i == 1)
-	_caption("MOVE SPEED  (hold to repeat)", 422)
+	_caption("MOVE SPEED  (hold to repeat, or how far to drag)", 422)
 	_segment(450, ["SLOW", "NORMAL", "FAST"], Settings.move_speed,
 		func(i): Settings.move_speed = i)
 	_caption("GHOST PIECE", 526)
@@ -361,5 +361,8 @@ func _draw_pad_preview() -> void:
 	for b in TouchLayout.buttons(Settings.layout, Settings.swap_sides):
 		var r: Rect2 = b["rect"]
 		var pr := Rect2(origin + (r.position - Vector2(0, 732)) * sc, r.size * sc)
+		if b["name"] == "drag":
+			TouchLayout.draw_drag(self, pr.grow(-1), 26.0, 1.0)
+			continue
 		draw_style_box(Style.button_box(b["scheme"], false, b["radius"] / 2), pr.grow(-1))
 		Style.draw_icon(self, b["icon"], pr.get_center(), 26.0)
